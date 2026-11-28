@@ -1,0 +1,77 @@
+# FullStackTemplate architecture
+
+FullStackTemplate supplies the React/Django foundation for Notoli and MacroMapper and is the source of their shared Python MCP framework. Add a feature here when both apps can adopt its behavior. Each app owns its product data, accounts, OAuth issuer, grants and tools.
+
+## Repository root and GitHub
+
+| Location | What belongs here |
+| --- | --- |
+| Repository root | `README.md` introduces the project, `AGENTS.md` defines contributor agreements, `ARCHITECTURE.md` maps file placement and `CHANGELOG.md` records changes for readers. Keep the license in `LICENSE.md` and Git rules in `.gitignore` and `.gitattributes`. Keep local databases, `.env` files, dependency installs, build output and caches out of source control. |
+| `.github/` | Put Dependabot ecosystem and directory configuration in `dependabot.yml`. Document repository settings, permissions and rollout ownership in `_README.md`. |
+| `.github/workflows/` | Add or update GitHub Actions YAML for triggers, permissions and calls to reusable workflows. `ci-orchestrator.yml` wires PR checks, `ci-auto-merge.yml` calls the Dependabot policy, and `alert-*.yml` routes security feeds. Document changes to checks in the workflow README. `ci-deploy.yml` is rendered from Infrastructure's release template. |
+
+Use JavaScript for executable GitHub automation helpers. A shared CI gate or scanner belongs in Infrastructure. Reviewer and alert-triage logic belongs in AgentHub. Both repositories place reusable helpers in `.github/scripts/` and keep each action's JavaScript beside its `action.yml`.
+
+The template currently tracks workflow YAML, Dependabot configuration and guides under `.github/`. For a helper unique to this repository, add `.github/scripts/<name>.js` and wire its `.test.js` into CI. Keep workflow and action metadata in YAML, fixtures and configuration in their data formats, and instructions in Markdown. Workflow steps may invoke tools from their owning directories, as the generated deployment workflow does with Python in `deploy/production/`. [GitHub setup](.github/_README.md) · [Workflow guide](.github/workflows/README.md)
+
+## Frontend
+
+A login starts in `frontend/src/pages/authentication/Login.jsx`. The auth client posts to `/auth/login/`, Django validates the credentials and returns the JWT pair, and `sessionState.js` publishes the signed-in browser session. The HTTP client supplies its access token on protected requests. For example, Django filters notification results to the signed-in recipient. [Login page](frontend/src/pages/authentication/Login.jsx) · [Auth client](frontend/src/services/authentication/authApiClient.js) · [Notification view](backend/apps/notifications/views.py)
+
+| Location under `frontend/` | Where to put a change |
+| --- | --- |
+| `frontend/` root | `index.html` is the Vite entry document. Keep dependency declarations and scripts in `package.json` with `package-lock.json`, build and Vitest settings in `vite.config.mjs`, ESLint rules in `eslint.config.mjs`, and formatting in `.prettierrc.json` and `.prettierignore`. Browser build inputs are public. |
+| `docker/` | Frontend production and hot-swap Dockerfiles, each with its matching `.dockerignore`, use `frontend/` as the build context. `nginx.conf` serves the built UI, handles browser routes and proxies backend paths for this image. |
+| `public/` | Put assets served by URL here, such as the web manifest and browser icon referenced by `index.html`. Connector listing artwork has a separate home under `backend/apps/mcp/chatgpt/assets/`. |
+| `src/` | `index.jsx` mounts React, `App.jsx` composes routes, providers and the shell, `index.css` holds global CSS, and `theme.js` defines the Material UI theme. Put page-specific layout with the page or component. |
+| `src/components/app-core/` | Shared shell and controls, including the header, drawer, auth form, route guard, route content, navigation bridge and notification menu. Keep route-level composition in `src/pages/`. |
+| `src/pages/authentication/` | Route-level login, registration, forgotten-password and reset screens. Register new route paths in `App.jsx`. |
+| `src/pages/connections/` | Connected Apps and OAuth consent screens. The optional action review uses the same Connections page. |
+| `src/pages/home/` | The template's signed-in landing page. |
+| `src/hooks/authentication/` | Reactive session access and guards for work that may finish after the account or route changes. |
+| `src/hooks/notifications/` | Notification loading and state. Put its HTTP calls under `src/services/notifications/`. |
+| `src/services/authentication/` | Auth requests, post-login return paths for connected apps, and browser session storage. |
+| `src/services/connections/` | Consent, approval and connection-management requests. |
+| `src/services/http/` | Authenticated transport, token refresh, response parsing and API errors. |
+| `src/services/navigation/` | Imperative navigation from outside React through the router or native browser. |
+| `src/services/notifications/` | Calls to the notification endpoints. |
+| `src/test-helpers/` | Put utilities shared by suites here. `utils.jsx` renders with routing and the theme and has its own `utils.test.jsx`. Keep feature assertions with the feature. |
+
+In `frontend/src/`, organize `components/`, `pages/`, `hooks/` and `services/` one folder deep by purpose. Keep related modules and their tests together. Use lowercase folder names with hyphens between words. Use PascalCase `.jsx` for components and pages, `useName.js` for hooks, and `.js` for plain client or state logic. [Frontend guide](frontend/README.md)
+
+**Frontend test placement.** Add a sibling `Name.test.js` or `Name.test.jsx` for every new `frontend/src/` JavaScript or JSX source module by default. Match the basename and use `.jsx` when the test renders JSX. For a login change, extend the existing pair. [Login.jsx](frontend/src/pages/authentication/Login.jsx) · [Login.test.jsx](frontend/src/pages/authentication/Login.test.jsx)
+
+The one current exception is `src/theme.js`. The startup test mounts the real app and asserts rendered CSS variables, control styling and document fonts. That is where to test changes to those theme settings. The other source modules, including the entry point and rendering helper, have sibling tests. [Startup test](frontend/src/index.test.jsx) · [Rendering helper test](frontend/src/test-helpers/utils.test.jsx)
+
+## Backend
+
+| Location under `backend/` | Where to put a change |
+| --- | --- |
+| `backend/` root | `manage.py` is the Django command entry point. Declare Python dependencies in `pyproject.toml`, update `uv.lock` alongside them and keep Ruff policy in `ruff.toml`. |
+| `config/` and `config/tests/` | Put project-wide settings, environment handling, app registration and email configuration in `settings.py`. `urls.py` mounts app routes. `asgi.py` wires Django and the optional MCP transport, and `wsgi.py` exposes the WSGI application. Add settings and email-delivery regressions under `config/tests/`. |
+| `docker/` | Put backend production and hot-swap Dockerfiles and their adjacent, Dockerfile-specific ignore files here. Both use `backend/` as their build context. |
+| `apps/` | Django application packages. Put a reusable domain in its owning app, register a new app in `config/settings.py` and mount its HTTP routes in `config/urls.py` when needed. |
+| `apps/authentication/` | Custom user model, admin registration, account serializers, registration, login and password recovery. Put schema changes in `migrations/` and behavior tests under `tests/`, grouped by flow. |
+| `apps/notifications/` | Notification model, admin registration, serialization and recipient-scoped API. Put endpoint behavior in `views.py`, routes in `urls.py`, model migrations in `migrations/` and regression cases in `tests/`. |
+| `apps/mcp/` | The MCP guide and packages for the shared implementation, starter tool registry and connector materials. Use the locations below for each. |
+
+### MCP
+
+| Location under `backend/apps/mcp/` | Where to put a change |
+| --- | --- |
+| `framework/` and `framework/tests/` | Canonical implementation. Put OAuth and consent in `oauth.py`, `views.py` and `urls.py`, transport and lifecycle in `server.py`, `routing.py` and `asgi.py`, and settings, proxy checks and error handling in their named modules. Add profile, OAuth or transport regressions in the corresponding test suite. Changes to this shared contract start here and are adopted in each consuming app. |
+| `tools/` | `server.py` registers the sample `connection_status` tool. A derived app adds its own registry, domain calls, scopes and sensitive-action approval handler in its repository. The template leaves the handler unconfigured and MCP disabled by default. |
+| `chatgpt/` and `chatgpt/assets/` | `mcp.json` describes the example endpoint and OAuth client, `plugin.json` describes the listing, and `assets/` holds its referenced logo. Its local `.gitignore` excludes ZIP archives and account-specific `.app.json` files. |
+
+For example, a change to shared OAuth discovery belongs in the framework and its tests. A tool that reads a user's board belongs in Notoli. [Backend guide](backend/README.md) · [MCP guide](backend/apps/mcp/README.md)
+
+## Deployment
+
+| Location | Where to put a change |
+| --- | --- |
+| `deploy/` | Local stacks and their inputs. `compose.hotswap.yml` mounts editable source, `compose.yml` runs built images behind local HTTPS, and `nginx.conf` routes between services. Commit local defaults to `.env.example` and keep machine-specific values in ignored `.env`. |
+| `deploy/production/` | Example release policy lives in `app.json`, including the pinned Infrastructure commit, environment names and readiness probes. `compose.yml` describes the app services. The example domain and networks are onboarding inputs. Production activation belongs to an adopter with a configured target. |
+| `deploy/tests/unit/` | Isolated release guards, such as readiness retry behavior and failure messages. The tracked tests are synchronized from Infrastructure's `deploy/tests/unit/`. |
+| `deploy/tests/integration/` | Release bundle contracts, host preflight, startup and disposable Docker/SQLite checks. The tracked tests are synchronized from Infrastructure's `deploy/tests/integration/`. |
+
+For an app-specific readiness probe, change `deploy/production/app.json`. To change how releases evaluate a probe, edit Infrastructure's `deploy/release.py` and its tests first. Update the approved `shared_source` pin and synchronize `release.py`, `build_bundle.py`, the shared tests and the rendered `.github/workflows/ci-deploy.yml`. The production guide documents the parity check. [Local deployment](deploy/README.md) · [Production release](deploy/production/README.md)
