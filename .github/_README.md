@@ -27,6 +27,19 @@ Missing credentials and unavailable review evidence fail visibly. Existing secre
 values are not recoverable from GitHub; use the original credentials through the
 owner's approved process. Never weaken checks to make setup pass.
 
+## Ticket structure
+
+| Part | What to record |
+| --- | --- |
+| Body | Keep the agreed goal, scope, remaining work, acceptance criteria, and verification steps current. A broad audit can stay one sentence until specific changes are agreed. |
+| Decisions and pivots | At each decision or change of approach, record what changed, why, and any blocker or follow-up. Keep a short history of superseded decisions and identify proposals awaiting a decision. |
+| Planning | Maintain the assignee, status, type, priority, domain, and size in the native issue fields. Preserve existing routing and labels. |
+| Relationships | Link actual parents, dependencies, and related tickets. Use peer links for the same change in different repositories. |
+| Development | Link the published working branch and reference the implementing PR. Use a closing link only when merging to `main` completes the ticket. |
+| Completion | Record the PR or commit that reached `main` and the evidence that the acceptance criteria passed. |
+
+**Example acceptance criterion** — A contributor can find the backend setup guide from the root README and complete its local quickstart.
+
 ## ⚙️ Repository setup
 
 ### 0. Match the repository settings
