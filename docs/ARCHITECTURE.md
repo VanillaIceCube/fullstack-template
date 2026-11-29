@@ -42,6 +42,7 @@ A login starts in `frontend/src/pages/authentication/Login.jsx`. The auth client
 | `src/services/http/` | Authenticated transport, token refresh, response parsing and API errors. |
 | `src/services/navigation/` | Imperative navigation from outside React through the router or native browser. |
 | `src/services/notifications/` | Calls to the notification endpoints. |
+| `src/services/settings/` | Authenticated account settings requests for the drawer dialog. |
 | `src/test-helpers/` | Put utilities shared by suites here. `utils.jsx` renders with routing and the theme and has its own `utils.test.jsx`. Keep feature assertions with the feature. |
 
 In `frontend/src/`, organize `components/`, `pages/`, `hooks/` and `services/` one folder deep by purpose. Keep related modules and their tests together. Use lowercase folder names with hyphens between words. Use PascalCase `.jsx` for components and pages, `useName.js` for hooks, and `.js` for plain client or state logic. [Frontend guide](../frontend/README.md)
@@ -62,6 +63,7 @@ The one current exception is `src/theme.js`. The startup test mounts the real ap
 | `apps/` | Django application packages. Put a reusable domain in its owning app, register a new app in `config/settings.py` and mount its HTTP routes in `config/urls.py` when needed. |
 | `apps/authentication/` | Custom user model, admin registration, account serializers, registration, login and password recovery. Put schema changes in `migrations/` and behavior tests under `tests/`, grouped by flow. |
 | `apps/notifications/` | Notification model, admin registration, serialization and recipient-scoped API. Put endpoint behavior in `views.py`, routes in `urls.py`, model migrations in `migrations/` and regression cases in `tests/`. |
+| `apps/settings/` | Per-account settings model and validation shared by the authenticated REST endpoint and scoped MCP tools. |
 | `apps/mcp/` | The MCP guide and packages for the shared implementation, starter tool registry and connector materials. Use the locations below for each. |
 
 ### MCP
@@ -69,7 +71,7 @@ The one current exception is `src/theme.js`. The startup test mounts the real ap
 | Location under `backend/apps/mcp/` | Where to put a change |
 | --- | --- |
 | `framework/` and `framework/tests/` | Canonical implementation. Put OAuth and consent in `oauth.py`, `views.py` and `urls.py`, transport and lifecycle in `server.py`, `routing.py` and `asgi.py`, and settings, proxy checks and error handling in their named modules. Add profile, OAuth or transport regressions in the corresponding test suite. Changes to this shared contract start here and are adopted in each consuming app. |
-| `tools/` | `server.py` registers the sample `connection_status` tool. A derived app adds its own registry, domain calls, scopes and sensitive-action approval handler in its repository. The template leaves the handler unconfigured and MCP disabled by default. |
+| `tools/` | `server.py` registers the connection check and scoped account settings tools. A derived app extends its registry, domain calls, scopes and sensitive-action approval handler in its repository. The template leaves the handler unconfigured and MCP disabled by default. |
 | `chatgpt/` and `chatgpt/assets/` | `mcp.json` describes the example endpoint and OAuth client, `plugin.json` describes the listing, and `assets/` holds its referenced logo. Its local `.gitignore` excludes ZIP archives and account-specific `.app.json` files. |
 
 For example, a change to shared OAuth discovery belongs in the framework and its tests. A tool that reads a user's board belongs in Notoli. [Backend guide](../backend/README.md) · [MCP guide](../backend/apps/mcp/README.md)

@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     "anymail",
     "apps.authentication",
     "apps.notifications",
+    "apps.settings",
 ]
 
 
@@ -190,10 +191,12 @@ TRUSTED_PROXY_IPS = [
 ]
 MCP_CONSENT_SALT = "fullstacktemplate.mcp.consent"
 MCP_REQUIRED_SCOPES = ["fullstacktemplate:connect"]
+MCP_SETTINGS_SCOPE = "fullstacktemplate:settings"
 OAUTH2_PROVIDER = oauth_settings(
     base_url=MCP_BASE_URL,
     scopes={
-        "fullstacktemplate:connect": "Check this connection; no application data access"
+        "fullstacktemplate:connect": "Check this connection; no application data access",
+        MCP_SETTINGS_SCOPE: "Read and update your account settings",
     },
     required_scopes=MCP_REQUIRED_SCOPES,
 )

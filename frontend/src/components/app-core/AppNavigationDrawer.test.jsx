@@ -4,6 +4,15 @@ import AppNavigationDrawer from './AppNavigationDrawer';
 import { renderWithProviders } from '../../test-helpers/utils';
 
 describe('AppNavigationDrawer', () => {
+  test('omits account settings when signed out on /login/', () => {
+    sessionStorage.clear();
+    renderWithProviders(<AppNavigationDrawer open setOpen={vi.fn()} />, {
+      routeEntries: ['/login/'],
+    });
+    expect(screen.getByRole('navigation')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Settings' })).not.toBeInTheDocument();
+  });
+
   test('renders generic navigation without workspace controls', () => {
     renderWithProviders(<AppNavigationDrawer open setOpen={vi.fn()} />);
 

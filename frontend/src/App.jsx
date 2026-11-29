@@ -7,6 +7,7 @@ import { lazy, useCallback, useState } from 'react';
 import { BrowserRouter as Router, Navigate, Route, Routes } from 'react-router';
 import AppHeader from './components/app-core/AppHeader';
 import AppNavigationDrawer from './components/app-core/AppNavigationDrawer';
+import SettingsDialog from './components/app-core/SettingsDialog';
 import AppSnackbar from './components/app-core/AppSnackbar';
 import AuthenticatedRoute from './components/app-core/AuthenticatedRoute';
 import NavigationBridge from './components/app-core/NavigationBridge';
@@ -23,12 +24,21 @@ const OAuthConsent = lazy(() =>
 
 function ApplicationSession({ showSnackbar }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   return (
     <>
       <NavigationBridge />
       <AppHeader title="Full Stack Template" setDrawerOpen={setDrawerOpen} />
-      <AppNavigationDrawer open={drawerOpen} setOpen={setDrawerOpen} />
+      <AppNavigationDrawer
+        open={drawerOpen}
+        setOpen={setDrawerOpen}
+        onOpenSettings={() => {
+          setDrawerOpen(false);
+          setSettingsOpen(true);
+        }}
+      />
+      <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       <RouteContent>
         <Routes>
           {import.meta.env.VITE_MCP_ENABLED === '1' && (
