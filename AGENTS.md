@@ -1,6 +1,6 @@
-# Working in FullStackTemplate
+# 🧱 Working in FullStackTemplate
 
-## Scope and ownership
+## 🧭 Scope and ownership
 
 Notoli and MacroMapper are sister apps in JudeVerse. Both are implementations of FullStackTemplate. Notoli owns boards, lists, and collaboration. MacroMapper owns food, meal estimates, and the nutrition diary. Each app owns its product data, credentials, authorization, and app-specific MCP tools.
 
@@ -10,7 +10,7 @@ Notoli and MacroMapper are sister apps in JudeVerse. Both are implementations of
 
 In this repository, maintain the foundation both apps can adopt. When a sister app has already solved a shared problem, compare its implementation and bring the reusable part back here.
 
-## Working agreements
+## 🤝 Working agreements
 
 ### Human-first engineering
 
@@ -39,25 +39,25 @@ Write code that a human maintainer can read, debug, and own. A reviewer should b
 - Follow the boundaries in [ARCHITECTURE.md](docs/ARCHITECTURE.md). When a requested change moves ownership, changes which components depend on each other, or alters a documented flow, identify affected consumers and update the architecture and implementation in the same PR. Surface consequential design decisions for owner review.
 - Keep the owning guide current. For changes affecting users, contributors, or operators, update [CHANGELOG.md](CHANGELOG.md) in the same PR and describe the effect on the reader. Use the existing date or add one newest-first, with nonempty Added, Fixed, Changed, and Removed groups in that order.
 
-## Repository constraints
+## 📌 Repository constraints
 
 - Make shared MCP framework changes here first. Track adoption and tests across the affected repositories using the [shared rollout policy](docs/MAINTENANCE.md#scope-and-ownership).
 - Keep application-specific tools, accounts, grants, and credentials with their app. The template leaves the optional approval hook unavailable.
 - Treat the host, domain, and network values as examples. The template has no active production target. New-app onboarding and live activation require separate authorization.
 - Change shared release code in Infrastructure, then synchronize the pinned revision in `deploy/production/app.json`. Preserve example settings when testing onboarding. Use disposable infrastructure for tests.
 
-## Where to work
+## 📁 Where to work
 
 - Changing REST APIs, authentication, email, or persistence? Read the [backend guide](backend/README.md). For connector behavior and permissions, use the [MCP guide](backend/apps/mcp/README.md).
 - Changing a page, browser session, or build input? Use the [frontend guide](frontend/README.md). Frontend build inputs are public.
 - For local Docker and production releases, use the [deployment guide](deploy/README.md).
 - For reviewer credentials and repository settings use [GitHub setup](docs/SETUP.md). For check names, CI behavior, and troubleshooting use the [workflow guide](docs/WORKFLOWS.md).
 
-## Ticket workflow
+## 🎟️ Ticket workflow
 
 Use the existing ticket when it covers the task. Keep its description, fields, and links current as decisions are made or the implementation changes. Follow the [ticket guide](docs/TICKETS.md) for status changes and closure.
 
-## Verification
+## 🧪 Verification
 
 - From the repo root, `uv run --locked --project backend python backend/manage.py test backend` runs full Django test discovery. For backend changes, run the relevant tests and Ruff checks in the [backend guide](backend/README.md). Exercise both MCP profiles for connector changes.
 - For frontend changes, run the relevant Vitest tests, lint, formatting, and production build from `frontend/`. [Frontend checks](frontend/README.md)

@@ -4,57 +4,25 @@ FullStackTemplate provides the shared MCP transport and OAuth framework used by 
 
 ## 🧭 Structure
 
-| Folder | Responsibility |
+| Folder | What it owns |
 | --- | --- |
-| [`framework/`](framework/) | OAuth, transport and ASGI lifecycle shared across the three apps. |
-| [`tools/`](tools/) | This app’s registry, tools and permissions. |
-| [`chatgpt/`](chatgpt/) | Connection manifests, branding and artwork. |
+| [`framework/`](framework/) | [Shared OAuth and transport](#framework) |
+| [`tools/`](tools/) | [Application tools and permissions](#application-tools) |
+| [`chatgpt/`](chatgpt/) | [Connection manifests and branding](#chatgpt) |
 
-- [Shared framework](#framework)
-- [Application tools](#application-tools)
-- [ChatGPT connection and branding](#chatgpt)
-- [Checks](#-checks)
+<a id="framework-files"></a>
+
+See the [MCP file-placement guide](../../../docs/ARCHITECTURE.md#mcp) when adding a module and [Checks](#-checks) when testing a change.
 
 <a id="framework"></a>
 
 ## 🧱 Shared framework
 
-`backend/apps/mcp/framework` provides shared OAuth consent, discovery, token verification,
-Streamable HTTP transport and ASGI lifecycle. Application registries own their
-models, permissions and tools. FullStackTemplate is the canonical source.
-Shared framework changes are reviewed there first, then synchronized to each
-consumer. Keep the shared runtime implementation aligned while preserving each
-application's own tools, branding and permissions. Record reviewed source commits
-and adoption evidence in the coordinated change's tracking issue.
+FullStackTemplate maintains OAuth consent, discovery, token verification, Streamable HTTP and the ASGI lifecycle. Each app runs this framework behind Infrastructure’s gateway with its own accounts, client registrations, grants and tools. `create_server(instructions=...)` uses the app’s `MCP_BASE_URL` issuer and `MCP_RESOURCE_URL` resource. Record the reviewed template commit and each app’s adoption in the tracking issue.
 
-Infrastructure routes requests through nginx to each application's own MCP
-endpoint and OAuth provider. The framework is shared source, deployed inside each
-application; it does not introduce a shared authorization service or another
-account registry. `create_server(instructions=...)` uses that application's
-`MCP_BASE_URL` as its issuer and `MCP_RESOURCE_URL` as its protected resource.
-Accounts, client registrations, grants and tool permissions remain application
-owned. Ordinary website login/REST JWTs retain their existing local behavior.
-All applications read the same `DJANGO_MCP_ENABLED` switch: only `1` enables
-MCP discovery, OAuth routes and transport. Disabled ASGI profiles retain exact
-proxy validation for ordinary REST traffic. `VITE_MCP_ENABLED=1` enables the
-matching browser routes/menu; disabling it redirects stale connection links to
-the app's normal landing flow. Bare backend settings and all local env examples
-default MCP off. Reviewed MacroMapper and Notoli production policies explicitly
-enable MCP; Template's production policy leaves it off.
+Only `DJANGO_MCP_ENABLED=1` enables discovery, OAuth and MCP transport. ASGI still validates the proxy for ordinary REST traffic when MCP is off. All local profiles default to off. Production enables MCP in MacroMapper and Notoli. [Application profile](../../README.md#-mcp-integration) · [Client setup and branding](#chatgpt)
 
-Client setup and branding live in [chatgpt/](#chatgpt).
-
-### Framework files
-
-The following paths are relative to [`framework/`](framework/).
-
-- `server.py`, `asgi.py`, `routing.py`: server factory, transport, and ASGI lifecycle.
-- `oauth.py`, `views.py`, `urls.py`: OAuth consent and connection management.
-- `errors.py`: reconnectable connection failures and sanitized MCP auth challenges.
-- `apps.py`: the canonical origin, HTTPS and registry configuration checks.
-- `config.py`, `proxy.py`: application settings and exact proxy trust.
-- `tests/`: profile, OAuth consent, and transport regressions grouped by behavior.
-
+### Connection failures
 
 Connection failures discovered during a tool invocation return a sanitized MCP
 error with `_meta["mcp/www_authenticate"]`, the local protected-resource metadata
@@ -67,14 +35,7 @@ checks; `framework/oauth.py` retains the OAuth lifecycle.
 
 ### Enabling a derived application
 
-MCP is off by default in FullStackTemplate. Derived applications own their
-enablement and tool registries; see the [backend guide](../../README.md#-mcp-integration)
-for this application's profile. Disabled applications keep
-their existing Gunicorn/REST behavior, install no OAuth Django app, and expose no
-backend MCP/discovery/OAuth routes. Dependencies are installed so enabling the
-profile does not require changing the image's Python packages.
-
-For an isolated development database:
+The template ships the Python dependencies with MCP disabled. Enable the backend profile and run migrations against an isolated development database before registering a client:
 
 ```sh
 export DJANGO_MCP_ENABLED=1
@@ -87,32 +48,11 @@ cd backend
 uv run --locked uvicorn config.asgi:application --port 8000 --no-proxy-headers
 ```
 
-Use the exact HTTPS callback supplied by the client, without credentials,
-fragments or wildcards. Multiple reviewed callbacks are space-separated inside
-`--redirect-uris`. Registration uses Django OAuth Toolkit's built-in
-[`createapplication`](https://django-oauth-toolkit.readthedocs.io/en/latest/management_commands.html);
-there is no repository-owned registration script. Enable the MCP profile and
-apply migrations first: disabled profiles do not install the OAuth app or expose
-its command. Use the explicit application-specific client ID and name above.
+Use a public authorization-code client with S256 PKCE and authentication method `none`. Set an app-specific client ID and name, leave the ChatGPT client secret blank and keep consent enabled. Dynamic registration is disabled. For multiple callbacks, put the exact reviewed HTTPS URLs in `--redirect-uris` separated by spaces. The runtime rejects credentials, fragments and wildcards even if registration accepted the URI. [Toolkit registration command](https://django-oauth-toolkit.readthedocs.io/en/latest/management_commands.html)
 
-The public authorization-code client uses S256 PKCE and authentication method
-`none`; do not pass `--skip-authorization`. The toolkit may print a generated
-`client_secret`, but public clients do not use it: leave the client secret blank
-in ChatGPT. Dynamic registration remains disabled. Duplicate client IDs and
-callbacks rejected by model validation produce messages without changing existing rows;
-the toolkit can still exit successfully, so verify its success message and the
-application in Django admin rather than relying on exit status alone. Review
-existing registration edits explicitly in Django admin. HTTPS schemes and
-`ALLOW_URI_WILDCARDS=False` retain callback restrictions. Toolkit's generic
-registration may store a URI containing credentials or a literal asterisk;
-the shared OAuth validator refuses to use these callbacks for authorization
-(including default callbacks) or code exchange. Onboarding must still use the
-exact HTTPS callback supplied, without credentials, fragments or asterisks.
-Configure
-`DJANGO_FRONTEND_BASE_URL` for the actual React origin; build/start React with
-`VITE_MCP_ENABLED=1` (Docker: `--build-arg VITE_MCP_ENABLED=1`). Enable backend and
-frontend together. The template production build leaves this flag off; enabled applications
-configure their own reviewed build and runtime profiles. No template instance is provisioned by merging this framework.
+Check the success message and the saved entry in Django admin. The command can exit successfully after a duplicate ID or invalid callback leaves the database unchanged. Edit an existing registration explicitly in admin.
+
+Set `DJANGO_FRONTEND_BASE_URL` to the React origin and build or start React with `VITE_MCP_ENABLED=1` (Docker build argument `VITE_MCP_ENABLED=1`). The template production profile leaves both flags off.
 
 The default registry is `apps.mcp.tools.server.create_server`. A derived application can select a different registry with `DJANGO_MCP_SERVER_FACTORY`. [Template sample tool](#application-tools)
 
@@ -155,8 +95,7 @@ resource, S256 PKCE and state; authorization codes expire in 120 seconds, access
 tokens in one hour, and refresh tokens in 30 days. Refresh rotates with reuse
 protection and cannot escalate scope. Stored access tokens are hashed. Keep
 tokens, codes, tickets, private configuration and credentials out of logs/results.
-An operator may schedule toolkit token cleanup separately; this change schedules
-no production maintenance. No OIDC login or automatic account linking is added.
+Operators can schedule expired-token cleanup with Django OAuth Toolkit.
 
 ### Hosting and readiness
 
@@ -167,15 +106,7 @@ stateless JSON Streamable HTTP, a 64 KiB request limit and lifespan-managed SDK
 sessions. Preserve the exact `/mcp` path; `/mcp/` is a different URL. The transport
 validates Host/Origin and rejects REST JWTs as MCP credentials.
 
-Only the dedicated trusted gateway may forward scheme/client metadata. Set
-`DJANGO_TRUSTED_PROXY_IPS` to individually reviewed peer IPs on a private backend
-network, never a wildcard or subnet. Do not publish the backend. The ASGI wrapper
-strips untrusted forwarded headers and Django ignores forwarded host/proto headers.
-The generic framework supplies no production subnet or ingress attachment.
-Each application retains its reviewed exact proxy addresses and network policy;
-consult its deployment guide rather than inferring addresses from the framework.
-
-The shared gateway must forward the exact `/mcp` path, discovery and OAuth routes to the app. Enabled profiles check the issuer, protected resource and unauthenticated 401 challenge alongside ordinary application readiness. Configure the app’s exact trusted proxy, HTTPS origin and release probes before enabling a derived app. [Production MCP settings](../../../deploy/README.md#production-mcp)
+Keep the backend on a private network. Set `DJANGO_TRUSTED_PROXY_IPS` to the reviewed gateway IPs. The ASGI wrapper strips untrusted forwarded headers and Django ignores forwarded host/proto headers. Route `/mcp`, discovery and OAuth through the gateway. Before release, check the app’s issuer, protected resource and unauthenticated 401 challenge. [Production MCP settings](../../../deploy/README.md#production-mcp)
 
 <a id="application-tools"></a>
 
@@ -187,20 +118,9 @@ The shared gateway must forward the exact `/mcp` path, discovery and OAuth route
 
 ## 💬 ChatGPT connection and branding
 
-This is a starter package for a derived application. Its `app.example.com`
-origin is an example, and the backend MCP profile is disabled by default.
-Configure a real application endpoint before connecting.
-
 ### Prepare a derived application
 
-1. Manually update the application name, slug, host, client ID, scopes, and artwork
-   text in the starter configuration and package metadata.
-2. Implement and review the application-owned tools and permissions. The sample
-   `connection_status` tool reads no application data.
-3. Configure the real HTTPS origin and enable the backend/frontend MCP profiles
-   as described in the [MCP README](#framework).
-4. Register the public OAuth client using the exact callback supplied by the
-   client. Review the application branding and package metadata before building.
+Replace `app.example.com`, the client ID, scopes, name, slug and artwork in the starter files. Register the app’s tools and permissions, enable the HTTPS deployment and register the callback supplied by ChatGPT. Review the listing metadata before packaging. [Enable an application](#enabling-a-derived-application)
 
 <a id="-files"></a>
 

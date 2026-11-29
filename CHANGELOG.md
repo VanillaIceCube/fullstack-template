@@ -6,15 +6,14 @@ All notable changes to this project are documented in this file.
 
 ### Added
 
-- Collect pipeline diagrams in [Workflows](docs/WORKFLOWS.md) and automation upkeep in [Maintenance](docs/MAINTENANCE.md).
-- Document how to reproduce the template's GitHub settings, security checks, Dependabot schedules and Detailed Kanban View.
-- Collect setup, architecture and ticket guidance in `docs/` and document GitHub pipelines by trigger.
-- Add an architecture guide and document JudeVerse ownership, human-first engineering, cross-repository parity, ticket tracking, and verification.
-- Use a plain description for the [ticket body](docs/TICKETS.md).
+- Map repository file placement and document contributor agreements for readable code, ownership and parity across JudeVerse. [Architecture](docs/ARCHITECTURE.md) · [Contributor guide](AGENTS.md)
+- Document issue fields, relationships and status changes around a plain description. [Ticket structure](docs/TICKETS.md)
+- Diagram GitHub pipelines by trigger and document automation upkeep. [Workflows](docs/WORKFLOWS.md) · [Maintenance](docs/MAINTENANCE.md)
+- Reproduce the template’s GitHub settings, CodeQL checks, Dependabot schedules and Detailed Kanban View. [Setup](docs/SETUP.md)
 
 ### Changed
 
-- Clarify where to find shared MCP behavior, frontend file-placement rules and deployment instructions.
+- Collect shared account API fields, session behavior and MCP registration in their component guides for both sister apps.
 - Combine local Docker, production releases, verification and recovery in the [deployment guide](deploy/README.md).
 
 ## 2026-11-27

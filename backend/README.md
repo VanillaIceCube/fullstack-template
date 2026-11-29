@@ -26,16 +26,11 @@ For Docker hot reload, follow the [deployment guide](../deploy/README.md).
 
 ## ⚙️ Configuration
 
-Production (`DJANGO_DEBUG=0`) requires an explicit nonblank `DJANGO_SECRET_KEY`.
-Static files use Django's default storage and the retained WhiteNoise middleware.
-
-Local runs load ignored `backend/.env`. The database defaults to
-`backend/db.sqlite3`; set `DJANGO_SQLITE_PATH` to use another local database.
-Use `config/settings.py` for current defaults.
+Local runs load `backend/.env` and use `backend/db.sqlite3` unless `DJANGO_SQLITE_PATH` overrides it. WhiteNoise serves static files. [Django settings](config/settings.py)
 
 | Setting | Purpose |
 | --- | --- |
-| `DJANGO_SECRET_KEY`, `DJANGO_DEBUG` | Stable local signing key and debug mode; use a private key and disable debug in production. |
+| `DJANGO_SECRET_KEY`, `DJANGO_DEBUG` | A stable local key keeps sessions valid across restarts. Production requires a nonblank secret with `DJANGO_DEBUG=0`. |
 | `DJANGO_ALLOWED_HOSTS` | Comma-separated accepted hosts. |
 | `DJANGO_CORS_ALLOWED_ORIGINS`, `DJANGO_CSRF_TRUSTED_ORIGINS` | Explicit frontend origins, including the port during development. |
 | `DJANGO_FRONTEND_BASE_URL` | Browser redirects and password-reset links. |
@@ -49,35 +44,15 @@ Use `config/settings.py` for current defaults.
 
 ### Authentication API
 
-Start with the [account routes](apps/authentication/urls.py) to trace a request
-from a form. The [serializers](apps/authentication/serializers.py) validate the
-inputs and implement email login. The [views](apps/authentication/views.py)
-create accounts and issue password-reset links. The [account tests](apps/authentication/tests/)
-exercise registration, login and recovery through those HTTP endpoints.
+| POST endpoint | Request body | Success |
+| --- | --- | --- |
+| `/auth/register/` | `email`, `password`, optional `username` | `access`, `refresh`, `username`, `email` and a confirmation message. |
+| `/auth/login/` | `email` or `username`, plus `password` | `access`, `refresh`, `username` and `email`. |
+| `/auth/refresh/` | `refresh` | A new access token. |
+| `/auth/forgot-password/` | `email` | The same confirmation for known and unknown accounts. |
+| `/auth/reset-password/` | `uid`, `token`, `password` | Sets the new password for a valid link. |
 
-Registration, login and reset preserve passwords exactly, including leading and
-trailing spaces. Request serializers reject malformed credential/link types with
-HTTP 400; email addresses are trimmed and normalized. Registration returns an
-explicit client error for duplicate identities and rolls back account creation,
-required onboarding and session creation together if any step fails. Recovery
-responses remain generic for valid email-shaped input.
-
-- `POST /auth/register/`
-  - Body: `email`, `password`, and optional `username`
-  - Enforces configured Django password validators, including similarity to the prospective username/email; invalid passwords return HTTP 400 before account creation.
-  - Returns: `access`, `refresh`, `username`, `email`, and a success message
-- `POST /auth/login/`
-  - Body: `email`, `password`
-  - Returns: `access`, `refresh`, `username`, and `email`
-- `POST /auth/refresh/`
-  - Body: `refresh`
-  - Returns a new access token
-- `POST /auth/forgot-password/`
-  - Body: `email`
-  - Always returns a generic success response for valid email-shaped input
-- `POST /auth/reset-password/`
-  - Body: `uid`, `token`, `password`
-  - Validates passwords against the existing user and preserves password whitespace exactly.
+Account requests normalize email and preserve password whitespace. Invalid credential or reset-link types return HTTP 400. Registration validates the password against the prospective user and rejects duplicate identities. Account creation, required onboarding and session issuance commit together. Reset validates the new password against the existing user. [Routes](apps/authentication/urls.py) · [Serializers](apps/authentication/serializers.py) · [Views](apps/authentication/views.py) · [Account tests](apps/authentication/tests/)
 
 <a id="-notification-api"></a>
 

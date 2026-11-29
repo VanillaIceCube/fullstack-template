@@ -8,7 +8,7 @@ Start the Docker development profile and open `http://fullstacktemplate.localhos
 
 ## 🧪 Verify locally
 
-Open `http://fullstacktemplate.localhost:3000` and confirm the frontend can reach its backend. The component guides list the commands for testing a native checkout. [Frontend checks](../frontend/README.md#-checks) · [Backend checks](../backend/README.md#-checks)
+Sign in with a local test account and open the notifications menu. A successful list request checks both the frontend and the authenticated API. [Frontend checks](../frontend/README.md#-checks) · [Backend checks](../backend/README.md#-checks)
 
 ---
 

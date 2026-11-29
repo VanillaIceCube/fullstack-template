@@ -29,23 +29,11 @@ Vite listens on local port 3000. The Docker profile also sets the application ho
 
 ## ⚙️ Configuration
 
-`VITE_API_BASE_URL` controls the API origin. Leave it blank for production same-origin
-requests; client-side settings must contain no secrets. The build output is
-`dist/`.
+`VITE_API_BASE_URL` sets the API origin. An unset value in native development uses `http://localhost:8000`. An explicitly empty value uses the page’s origin. Development Compose sets it at runtime. Production Docker builds compile an empty value into `dist/`. Treat all Vite variables as public.
 
-Development Compose supplies `VITE_API_BASE_URL` through its `environment`
-settings. Production Docker builds pass the matching build argument, which is
-compiled into the static assets; a blank value selects same-origin requests.
-Local `.env` files are excluded from Docker build contexts.
+Set `VITE_MCP_ENABLED=1` to show Connected Apps and the consent routes. Match `DJANGO_MCP_ENABLED` on the backend. Local Compose sets both from the backend flag. With direct npm development, set the frontend flag before starting Vite. The template production image leaves it off.
 
-`docker/nginx.conf` sets backend proxy headers once and groups routes with the
-same behavior. Slash redirects, SPA deep links and consent-page headers stay
-explicit.
-
-For direct `npm` development, an unset API origin uses `http://localhost:8000`.
-An explicit shell value overrides that default; an explicit blank uses same-origin.
-Vite's `import.meta.env.BASE_URL` supplies the router/asset base. Development uses
-port 3000; production Nginx serves the static build and preserves SPA deep links.
+Vite’s `base` sets the router and asset prefix independently of the API origin. Production serves the app at the domain root. Nginx serves deep links through the SPA fallback. [Frontend Nginx routes](docker/nginx.conf)
 
 ## 🗺️ Routes and behavior
 
@@ -58,9 +46,7 @@ chunks; shared vendor code remains part of the signed-out dependency graph.
 
 Public routes are `/login`, `/register`, `/forgot-password`, and
 `/reset-password?uid=...&token=...`. `/` is the protected starter page. Unknown
-routes resolve to that protected page. Tokens live in sessionStorage; a failed
-JWT refresh clears the session and redirects to login. Notifications remain
-recipient-scoped.
+routes resolve to that protected page.
 
 Authentication-page destinations use React Router links with real `href` values,
 keyboard activation and native new-tab behavior. Connected Apps is discoverable
@@ -68,104 +54,29 @@ in the profile menu when the connector is enabled.
 
 ## 🔐 Sessions and connections
 
-FullStackTemplate owns the session store and hooks used by both sister apps.
+FullStackTemplate owns the shared session store. It keeps access and refresh tokens and trimmed profile fields in `sessionStorage`. Use `getSessionSnapshot` when sending requests, `useSession` when rendering and the store’s methods when writing. Login and logout change the account generation. Token rotation keeps it. [Session store](src/services/authentication/sessionState.js) · [Session hooks](src/hooks/authentication/useSession.js)
 
-`src/services/authentication/sessionState.js` is the sole owner of the compatible access/refresh
-and username/email storage keys. Its cached snapshots and subscriptions feed
-`useSession`; login/logout replace the account generation, while guarded refresh
-updates tokens without replacing that generation. Do not read or mutate auth
-storage in components or API adapters. Use the snapshot for request-time reads,
-the hook for rendering, and the store operations for writes. The unrelated
-`pendingSnackbar` key remains the login-message handoff.
+When the account changes, reset private drafts, menus and navigation. Use `useSessionGuard` before a pending operation navigates or updates shared UI. Auth forms also guard the current URL and disable repeat submissions. Queue logout or expiry messages in `pendingSnackbar` before clearing the session so the login page can display them.
 
-The application shell and protected content reset on account changes, including
-open menus, private drafts and account-scoped navigation. Async continuations
-use `useSessionGuard` before account-scoped navigation or global UI updates. Authentication forms also check the current URL so a late response cannot take over after navigation starts.
-Logout/expiry queue their login message before publishing the cleared session;
-root snackbar state preserves successful login/register feedback and excludes
-messages from an older generation.
+Protected requests add the stored JWT when the caller omits authorization. Public auth forms send no injected token. Preserve caller headers (objects, tuple arrays or `Headers`) across one refresh and retry. Invalid refresh credentials or a second protected 401 clear the session. Temporary failures allow retry. Discard refresh results from a previous login and preserve a validated connection path and query through sign-in. [Request client](src/services/http/requestClient.js)
 
-`useNotifications` owns loading, retries, unread state and synchronous item/bulk
-locks. `NotificationsMenu` connects the hook to the app's notification API and
-handles presentation and navigation. The hook discards stale results after
-account changes or unmount. Token rotation preserves pending work, and an
-earlier list request cannot undo a newer mutation.
+`useNotifications` owns unread state, retries and item or bulk action locks. Ignore stale responses after unmount, an account switch or a newer mutation. Token rotation preserves pending work. Keep failed actions retryable and navigate only after a valid mark-read response. [Notification hook](src/hooks/notifications/useNotifications.js)
 
-Authentication forms disable submission while pending. Tokens and profile data
-live in `sessionStorage`; new sessions trim profile fields and clear absent values.
-Protected requests use the stored JWT when the caller omits Authorization.
-Public authentication forms do not receive an injected access token.
-
-The request wrapper preserves object, tuple-array, and native `Headers` values
-through one JWT refresh/retry. Invalid refresh credentials or a second protected
-401 after refresh clear the session;
-temporary refresh failures retain it. Refresh results belong to the login that
-started them: logout or a new login invalidates pending work. Background failures
-preserve an active, validated connection path and query through login.
-Notification failures keep actions available
-for Retry, and malformed mark-read responses must not navigate away.
-Use semantic links for destinations and buttons for actions, with keyboard and
-native new-tab coverage.
-
-Optional consent and Connected Apps use `VITE_MCP_ENABLED=1`. Preserve JWT-only
-consent and validated return paths. See the [backend MCP guide](../backend/README.md#-mcp-integration).
-
-The existing `/connections/authorize?approval_id=<opaque UUID>` screen supports
-app-owned action review. It loads the complete preview with the app JWT, renders
-untrusted text without HTML, and submits only the signed ticket plus explicit
-Approve/Cancel. It never auto-approves or puts credentials in links. Invalid/stale
-tickets clear controls and require fresh review. Framed action review is refused;
-frontend Nginx applies `frame-ancestors 'none'`, `X-Frame-Options: DENY`, no-store and
-no-referrer to the exact `/connections/authorize` page, preserving embedding policy
-elsewhere. MacroMapper and Notoli configure app-owned approval handlers.
-FullStackTemplate supplies the reusable flow for applications that register a
-handler.
+At `/connections/authorize?approval_id=<opaque UUID>`, load the preview with the app JWT, render untrusted content as text and submit the signed ticket only after an explicit decision. A stale ticket requires a fresh preview. Serve this page in a top-level window with `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `no-store` and `no-referrer`. Derived apps supply their own approval handler. [MCP consent and approval](../backend/apps/mcp/README.md#browser-consent-and-credentials)
 
 ### Connections response contract
 
-Successful consent, decision, list and revoke responses must be JSON objects.
-Unreadable, empty, null, scalar or array successes reject with `Request failed.`;
-a protocol failure must not follow a callback or claim revocation succeeded.
-HTTP failures use the first nonblank string in `error_description`, `detail`, then
-`error`, otherwise `HTTP <status>`. Never expose raw HTML/plaintext, parser errors,
-nested objects or unrelated JSON fields as fallback messages. Backend public error
-fields must be safe to display. Preserve JWT-only headers, omitted cookies, form
-encoding, signed consent tickets and validated callbacks. Invalid refresh credentials
-clear the session; transient proxy/refresh failures retain it for retry. All three applications share the same post-refresh 401
-and session-lifecycle contract.
+Consent, decision, listing and revocation require a JSON object on success. For an empty, malformed, scalar or array response, show `Request failed.` and stay on the page. For HTTP failures, use the first nonblank string in `error_description`, `detail` or `error`, falling back to `HTTP <status>`. Send the app JWT, omit cookies, preserve form encoding and follow only validated callbacks. [Connections client](src/services/connections/connectionsClient.js)
 
 ## 🎨 Style guide
 
-Use `--page-background` and `--page-text` for the document, and
-`--surface-background` and `--surface-text` for panels and controls. The app theme
-defines these colors. Keep sibling JSX sections in the order they appear on
-screen so keyboard navigation follows the layout.
-
-`src/theme.js` owns the dark document background, pale-yellow paper surfaces and
-neutral gray controls. MUI uses light control semantics on these pale surfaces;
-body text remains white on the dark document. Preserve the system document font,
-Roboto MUI controls and content-box document sizing when changing the baseline.
-The four existing CSS color variables come from this theme, not duplicated CSS
-literals. App bars, overlay frames, outlined white fields and focus colors share
-theme defaults. Standard inline editors remain transparent; specialized field
-surfaces, divider emphasis/insets and responsive layout remain component-owned.
-MUI 9 applies the outlined surface through `MuiTextField.styleOverrides.root.variants`;
-the real startup test verifies the rendered white background, while standard editors stay transparent.
-Test helpers use the actual app theme with only ripple suppression added.
+Use the shared theme for page and surface colors, Material UI controls and keyboard focus. Keep sibling JSX sections in visual order so keyboard navigation follows the screen. [Theme](src/theme.js)
 
 ### Foundations
 
-- Use Material UI components and responsive `sx` values before adding custom
-  layout primitives.
-- Define colors once in `src/theme.js`; `CssBaseline` exposes the existing CSS custom
-  properties for component-specific styles.
-- Preserve Notoli's theme tokens: dark `#1a1a1a` backgrounds, pale-yellow
-  `#f5e79e` surfaces, gray `#555555` controls and
-  surface text, and white `#ffffff` text on dark backgrounds.
-- Use the FullStackTemplate secondary color for focused Material UI text
-  fields.
-- Keep authenticated and public routes visually consistent with the shared
-  application shell.
+- Use `--page-background` and `--page-text` for the dark document, and `--surface-background` and `--surface-text` for pale-yellow panels and gray controls. `CssBaseline` exposes the four tokens.
+- Use Material UI’s responsive `sx` values and light control styling. Outlined text fields have white backgrounds, inline editors stay transparent, and focused controls use the surface text color.
+- Preserve the system document font, Roboto controls and content-box document sizing. Use the app theme in tests so changes to the rendered controls are visible.
 
 ### Authentication
 
@@ -191,25 +102,9 @@ Test helpers use the actual app theme with only ripple suppression added.
 
 ## 🧪 Checks
 
-Use the real router and Material UI controls to exercise navigation, session changes and keyboard behavior. Folder-specific test placement and exceptions live in the [frontend architecture guide](../docs/ARCHITECTURE.md#frontend).
+Use the real router and Material UI controls in tests. Cover sign-in, account changes, redirect safety and failed lazy imports at the shell. The startup test boots the real React root, checks the signed-out form and exercises theme and focus behavior. [Startup test](src/index.test.jsx) · [Test placement](../docs/ARCHITECTURE.md#frontend)
 
-`AuthForm.test.jsx` checks the accessible heading and native keyboard form
-submission. Direct session-store and hook suites cover hydration, stable snapshots,
-subscriptions, blocked storage, token rotation and stale work. Request-client
-and real App suites cover refresh races, account changes, auth feedback and consent.
-`RouteContent.test.jsx` exercises loading, failed imports and reload recovery.
-
-`src/index.test.jsx` boots the real entry point, React root and application in
-jsdom, then checks the signed-out login route and usable form without private API
-requests or uncaught startup errors. It unmounts the real root and restores test
-state afterward. It also types into the themed login field and verifies shared
-focus/action colors, document sizing and font ownership. Tests render the actual
-Material UI controls and use the Vitest matchers from Testing Library.
-
-`npm run build` runs strict lint before Vite's production build. Use
-`npm run lint:fix` to apply available lint fixes.
-
-From `frontend/`:
+Run these from `frontend/`. The production build also runs strict lint. Use `npm run lint:fix` to apply available fixes.
 
 ```powershell
 npm test

@@ -145,63 +145,24 @@ If needed, add `127.0.0.1 fullstacktemplate.localhost` to your local hosts file.
 
 ### MCP integration
 
-The app-owned connector is opt-in locally. Set `DJANGO_MCP_ENABLED=1` in
-`deploy/.env` and recreate development containers or rebuild the HTTPS stack.
-Compose applies the same flag to `VITE_MCP_ENABLED`, so the UI and backend agree.
-Template supplies sample tools; MacroMapper supplies domain tools.
+Set `DJANGO_MCP_ENABLED=1` in `deploy/.env`. Compose also sets `VITE_MCP_ENABLED`. Recreate the development containers or rebuild the HTTPS stack to apply the change.
 
-Both profiles supply matching MCP/backend origins. Direct development serves
-ASGI with no trusted proxy. ChatGPT connection testing requires a reachable HTTPS
-origin or secure tunnel with consistent issuer, allowed host and CSRF origin;
-`.localhost` itself is workstation-only. Keep local test databases and client
-registrations separate from production. See the
-[MCP framework and app guide](../backend/apps/mcp/README.md).
-
+To connect ChatGPT, use a publicly reachable HTTPS origin or tunnel. Match the issuer, allowed host and CSRF origin to that URL, and use a local test database and client registration. [MCP setup](../backend/apps/mcp/README.md)
 
 ### Development dependency reproducibility
 
-Both backend Dockerfiles install uv using isolated, binary-only pip with reviewed
-SHA-256 hashes from [PyPI's uv 0.13.8 release](https://pypi.org/pypi/uv/0.13.8/json).
-The allowlist covers every platform in the pinned Python image: Linux amd64,
-arm/v7, arm64/v8, 386 and ppc64le. Unlisted artifacts, altered wheels and source
-distributions fail installation. Requirements are passed through stdin; update
-the version and all compatible wheel hashes together after artifact verification.
+Build from the `backend/` and `frontend/` contexts. Each Dockerfile in their `docker/` subdirectories has a matching `.dockerignore` whose paths are relative to the context. Update the production and development image digests together and verify them with a disposable build. When updating uv, verify its wheel hashes for every platform in the pinned Python image. [Backend Dockerfiles](../backend/docker/) · [Frontend Dockerfiles](../frontend/docker/)
 
-Development images pin reviewed multi-platform Node 26 and Python 3.12
-registry digests. Frontend production and development builders use the same
-immutable Node 26 digest. Refresh matching tags/digests together after registry
-verification and a disposable build/configuration check.
+Restart the backend after changing `uv.lock`. The development container runs `uv run --locked` against `/opt/venv`, outside the source mount. Development uses Uvicorn. Production selects Uvicorn when MCP is enabled and Gunicorn when it is disabled.
 
-Backend images use the reviewed Python 3.12 base and uv 0.13.8. The project
-lockfile supplies production dependencies; development includes the tooling group.
-The environment lives at `/opt/venv`, outside the source bind mount. Restart the
-backend after changing the lockfile so `uv run --locked` synchronizes dependencies.
-Host `.venv/` files are excluded from the image build. Conda is no longer required.
-Template and MacroMapper production startup selects Uvicorn when
-`DJANGO_MCP_ENABLED=1` and otherwise retains its app-owned Gunicorn profile.
-Notoli always uses Uvicorn. Local development uses Uvicorn in all three apps.
-
-Backend production/development Dockerfiles live in `backend/docker/`; frontend
-Dockerfiles and Nginx configuration live in `frontend/docker/`. Build contexts
-remain `backend/` and `frontend/`; Compose and CI select each Dockerfile explicitly.
-
-Both application contexts keep their Dockerfile-specific ignore files under
-`docker/`: `Dockerfile.dockerignore` and `Dockerfile.hotswap.dockerignore`. Docker
-selects the file matching the explicitly selected Dockerfile. Patterns remain
-relative to `backend/` or `frontend/`, and the frontend Nginx/entrypoint files
-remain included. There is no context-root `.dockerignore`.
-
-The frontend starts Vite directly with `npm start`. Source hot reload and the
-persistent `frontend_node_modules` volume remain. Dependency changes require a
-manual install in the running frontend container, followed by a restart:
+After changing `package-lock.json`, refresh the development stack’s `frontend_node_modules` volume and restart Vite:
 
 ```powershell
 docker compose --env-file deploy/.env -f deploy/compose.hotswap.yml exec -T frontend npm ci
 docker compose --env-file deploy/.env -f deploy/compose.hotswap.yml restart frontend
 ```
 
-If the frontend is stopped, use `run --rm --no-deps frontend npm ci` with the same
-Compose options, then start it again. Keep one dependency volume per checkout.
+If the frontend is stopped, use `run --rm --no-deps frontend npm ci` with the same Compose options, then start it. Keep the volume private to this checkout.
 
 ## 🚀 Production releases
 
@@ -238,17 +199,9 @@ python3 "$DEPLOY_PATH/incoming/$RELEASE_ID/release.py" \
 
 ### Production configuration
 
-[app.json](production/app.json) owns the app's services, container names, domain,
-environment, networks, database and readiness policy; [compose.yml](production/compose.yml)
-defines its two services. Common release and bundle code has no app-name branches.
-The gateway section describes this app's route networks and trusted peers.
-`gateway.allowed_networks`, when present, lists all approved gateway attachments;
-otherwise only this app's route networks are allowed. Unknown attachments and
-missing app routes fail preflight; approved companion routes may be absent.
-Infrastructure's `gateway/scripts/check_host.py` retains detailed full-host topology checks.
-`workflow.extra_env` adds only app-specific Actions inputs;
-all frontend builds use `VITE_API_BASE_URL=` for same-origin API requests.
-The `shared_source` field pins the reviewed Infrastructure commit. The release workflow checks its code, tests and rendered workflow against that revision.
+Set the services, domain, networks, database and readiness probes in [app.json](production/app.json). [compose.yml](production/compose.yml) defines the containers. The release workflow checks its launcher, tests and rendered workflow against the `shared_source` revision. Add app-specific Actions inputs under `workflow.extra_env`.
+
+Gateway preflight requires every app route network and rejects unknown attachments. List permitted companion networks in `gateway.allowed_networks`. An approved companion network may be absent.
 
 | GitHub Actions input | Values |
 | --- | --- |
@@ -258,14 +211,7 @@ The `shared_source` field pins the reviewed Infrastructure commit. The release w
 | Optional SMTP variables | `DJANGO_EMAIL_HOST` (`smtp.resend.com`), `DJANGO_EMAIL_PORT` (`587`), `DJANGO_EMAIL_USE_TLS` (enabled) and `DJANGO_EMAIL_HOST_USER` (`resend`). |
 | Email timeout | `DJANGO_EMAIL_TIMEOUT` defaults to 10 seconds for both SMTP and the Resend API. |
 
-The bundle builder applies required, default and fixed settings from `app.json`;
-incompatible explicit overrides of fixed production settings fail. Debug is off,
-hosts/origins are explicit and the database target is `/backend/db.sqlite3`.
-Both apps and the template use domain-root routes, without a configurable Django
-path prefix: frontend `/`, authentication `/auth/`, admin `/admin/`, APIs `/api/`.
-Environment values use single-line raw env files, preserving literal dollar
-signs, hashes and quotes. Keep credentials out of Git, public artifacts, Vite
-variables and logs. Keep release bundles private.
+Production disables debug, sets explicit hosts and origins, mounts SQLite at `/backend/db.sqlite3` and builds the frontend with an empty `VITE_API_BASE_URL` for same-origin requests. Serve `/`, `/auth/`, `/admin/` and `/api/` at the domain root. The bundle builder rejects overrides of fixed settings. Keep the release bundle private. Its raw env file preserves dollar signs, hashes and quotes in single-line values.
 
 Template domain: `app.example.com`; Compose services: `backend` / `frontend`;
 container/image names: `fullstacktemplate-backend` / `fullstacktemplate-frontend`.
