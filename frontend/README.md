@@ -117,6 +117,8 @@ npm run build
 
 Use `package.json` for supported dependency ranges and `package-lock.json` for installed versions. Keep shared React dependencies aligned across the three apps and product-specific packages in their owning app. [Package manifest](package.json) · [Lockfile](package-lock.json)
 
+<a id="minimatch-override"></a>
+
 The frontend temporarily overrides `minimatch@>=9 <11.0.1` to `^11.0.1` for
 [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249).
 ESLint, its config-array, the JSX accessibility plugin and typescript-estree

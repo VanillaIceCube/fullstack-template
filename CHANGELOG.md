@@ -13,6 +13,7 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- Link the workflow guide to the shared CI contracts and manual alert instructions. Give the shared frontend dependency override a direct reference.
 - Collect shared account API fields, session behavior and MCP registration in their component guides for both sister apps.
 - Combine local Docker, production releases, verification and recovery in the [deployment guide](deploy/README.md).
 
