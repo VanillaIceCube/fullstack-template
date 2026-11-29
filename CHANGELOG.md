@@ -6,6 +6,7 @@ All notable changes to this project are documented in this file.
 
 ### Added
 
+- Collect pipeline diagrams in [Workflows](docs/WORKFLOWS.md) and automation upkeep in [Maintenance](docs/MAINTENANCE.md).
 - Document how to reproduce the template's GitHub settings, security checks, Dependabot schedules and Detailed Kanban View.
 - Collect setup, architecture and ticket guidance in `docs/` and document GitHub pipelines by trigger.
 - Add an architecture guide and document JudeVerse ownership, human-first engineering, cross-repository parity, ticket tracking, and verification.

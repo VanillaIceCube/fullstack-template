@@ -49,7 +49,7 @@ In **Settings → Actions → General**, enable Actions, allow all actions and r
 1. In **Settings → Advanced Security**, select **CodeQL analysis → Advanced**. If restoring the template workflows, use the existing callers on `main`. GitHub's default CodeQL setup is unconfigured. Adding a second generated analysis workflow would duplicate the pipeline. [GitHub advanced setup](https://docs.github.com/en/code-security/how-tos/find-and-fix-code-vulnerabilities/configure-code-scanning/configuring-advanced-setup-for-code-scanning)
 2. Check the PR caller and the full-scan caller. Infrastructure owns the `security-and-quality` query suite and the Python, JavaScript/TypeScript and Actions analyzers. Preserve the caller's job-level `security-events: write` for result uploads. [PR checks](../.github/workflows/ci-orchestrator.yml) · [Full-scan caller](../.github/workflows/alert-codeql.yml) · [Shared analyzer](https://github.com/VanillaIceCube/infrastructure/blob/main/.github/workflows/alert-codeql.yml)
 3. Under **Actions → CodeQL Alert → Run workflow**, select `main` and enable `scan_only` to validate a full scan independently of ticket reconciliation. Check the default-branch results for `/language:python`, `/language:javascript-typescript` and `/language:actions`. Scheduled runs at midnight Pacific scan and reconcile. A manual run with the checkbox clear reconciles issues.
-4. Enable secret scanning, push protection and private vulnerability reporting. The template has non-provider pattern scanning and validity checks disabled. Its PR secret scan is a separate Infrastructure gate. [Security pipeline](../.github/_README.md#pipelines)
+4. Enable secret scanning, push protection and private vulnerability reporting. The template has non-provider pattern scanning and validity checks disabled. Its PR secret scan is a separate Infrastructure gate. [Security pipeline](WORKFLOWS.md)
 
 #### Dependabot
 
@@ -99,7 +99,7 @@ Give the new application its own reviewer-only OpenAI project. Set the Actions v
 
 Set the numeric App IDs under **Actions → Variables**. Put the three complete App PEMs and the three matching OpenAI keys in both **Actions secrets** and **Dependabot secrets**. Each store needs the six values. Scope each OpenAI key to its reviewer's model and Responses access, including web search for Obi-Wan's major-upgrade reviews. Use the new application's own credentials throughout.
 
-If registering new Apps, set `OBI_WAN_REVIEWER_LOGIN`, `LINT_EASTWOOD_REVIEWER_LOGIN` and `ROBOCOP_REVIEWER_LOGIN` to their actual bot logins, including `[bot]`. Configure the caller's publication settings after a preview on the same PR head. [AgentHub reviewer contracts](https://github.com/VanillaIceCube/agent-hub/blob/main/.github/workflows/README.md)
+If registering new Apps, set `OBI_WAN_REVIEWER_LOGIN`, `LINT_EASTWOOD_REVIEWER_LOGIN` and `ROBOCOP_REVIEWER_LOGIN` to their actual bot logins, including `[bot]`. Configure the caller's publication settings after a preview on the same PR head. [AgentHub reviewer contracts](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/MAINTENANCE.md#-reviewers-and-alert-triage)
 
 #### Production setup for an adopter
 
@@ -157,4 +157,4 @@ python deploy/production/build_bundle.py --check-parity
 
 1. Verify a same-repository PR and a Dependabot PR independently. Check each native review and child job on the current head. A blocking verdict must fail its child job. A skipped job provides no review evidence.
 2. For a read-only ruleset audit, save the app's `main` ruleset and the head commit's check runs as JSON. Run `node ../infrastructure/.github/scripts/validate-reviewer-gates.js ruleset.json head-check-runs.json` from the app checkout.
-3. After the authorized merge, check the default-branch CodeQL baseline. Run the three alert feeds and verify RoboCop can reconcile issues and their native fields. An empty feed should complete successfully. Check project and key attribution in OpenAI Usage when a model was called. [Pipeline triggers](../.github/_README.md#pipelines)
+3. After the authorized merge, check the default-branch CodeQL baseline. Run the three alert feeds and verify RoboCop can reconcile issues and their native fields. An empty feed should complete successfully. Check project and key attribution in OpenAI Usage when a model was called. [Pipeline triggers](WORKFLOWS.md)

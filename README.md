@@ -28,7 +28,8 @@ and the development and automation tooling used by Notoli and MacroMapper.
 - **[Deployment](deploy/README.md):** Run Docker locally or deploy.
 - **[Tickets](docs/TICKETS.md):** Write and update tickets.
 - **[Setup](docs/SETUP.md):** Configure the repository.
-- **[GitHub automation](.github/_README.md):** Follow the pipelines.
+- **[Workflows](docs/WORKFLOWS.md):** Follow the pipelines.
+- **[Maintenance](docs/MAINTENANCE.md):** Maintain the automation.
 - **[Changelog](CHANGELOG.md):** See what changed.
 
 ## 📜 License
