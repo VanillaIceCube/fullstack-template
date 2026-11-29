@@ -10,6 +10,29 @@ Start the Docker development profile and open `http://fullstacktemplate.localhos
 
 Sign in with a local test account and open the notifications menu. A successful list request checks both the frontend and the authenticated API. [Frontend checks](../frontend/README.md#-checks) · [Backend checks](../backend/README.md#-checks)
 
+### Playwright MCP
+
+Set up Playwright MCP once on the machine that runs Codex. You need Node.js 20 or later, npm, and a supported browser. Codex launches the server with an isolated browser profile. [Playwright MCP setup](https://github.com/microsoft/playwright-mcp#codex)
+
+On Windows, run this in PowerShell with the Codex desktop CLI available. It uses the active Node installation and keeps generated browser artifacts in the temporary directory.
+
+```powershell
+$node = (Get-Command node.exe -CommandType Application).Source
+$npx = Join-Path (Split-Path -Parent $node) 'node_modules/npm/bin/npx-cli.js'
+$outputDir = Join-Path $env:TEMP 'codex-playwright-mcp'
+codex.exe mcp add playwright -- $node $npx -y '@playwright/mcp@0.0.86' --isolated --output-dir $outputDir
+```
+
+On macOS or Linux, use the `codex` and `npx` commands on your `PATH`.
+
+```sh
+codex mcp add playwright -- npx -y '@playwright/mcp@0.0.86' --isolated --output-dir "${TMPDIR:-/tmp}/codex-playwright-mcp"
+```
+
+Restart Codex and type `/mcp` to confirm `playwright` is connected. Start the target app using its local development guide. Give Codex the URL, the steps to perform, and the expected result. Use a local test account and disposable data for signed-in checks. [Codex MCP setup](https://learn.chatgpt.com/docs/extend/mcp?surface=app#connect-codex-to-an-mcp-server)
+
+> Use Playwright MCP to open `http://fullstacktemplate.localhost:3000/login`. Verify that the sign-in form renders and report what you observe.
+
 ---
 
 ## 🚀 Set up a new application from FullStackTemplate
