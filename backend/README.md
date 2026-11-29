@@ -1,15 +1,16 @@
-# 🛠️ FullStackTemplate backend
+# 🐍 FullStackTemplate backend
 
-The Django REST Framework backend owns application data, authentication,
-permissions, notifications, and application integrations.
+The Django backend provides the shared account, password recovery and notification APIs used by the template’s applications.
 
 ## 🧭 Structure
 
-- `config/`: settings and server entry points.
-- `docker/`: production/development Dockerfiles and their matching Dockerfile-specific
-  ignore files; keep `backend/` as the build context.
-- `apps/authentication/`, `apps/notifications/`: accounts and notifications.
-- `apps/mcp/`: shared `framework/`, application `tools/`, and `chatgpt/` packaging.
+Start at the project URL configuration to trace a request to its Django app. The architecture guide lists folder owners and test locations. [Root routes](config/urls.py) · [Backend layout](../docs/ARCHITECTURE.md#backend)
+
+| To change | Start here |
+| --- | --- |
+| Account registration, login or password recovery | [Authentication](apps/authentication/) |
+| Recipient notifications | [Notifications](apps/notifications/) |
+| Runtime settings and mail | [Django settings](config/settings.py) |
 
 ## 💻 Local development
 
@@ -21,21 +22,15 @@ uv run --locked --project backend python backend/manage.py migrate
 uv run --locked --project backend python backend/manage.py runserver 8000
 ```
 
-Local settings can be supplied in ignored `backend/.env`.
 For Docker hot reload, follow the [deployment guide](../deploy/README.md).
 
 ## ⚙️ Configuration
 
-Production (`DJANGO_DEBUG=0`) requires an explicit nonblank `DJANGO_SECRET_KEY`.
-Static files use Django's default storage and the retained WhiteNoise middleware.
-
-Local runs load ignored `backend/.env`. The database defaults to
-`backend/db.sqlite3`; set `DJANGO_SQLITE_PATH` to use another local database.
-Use `config/settings.py` for current defaults.
+Local runs load `backend/.env` and use `backend/db.sqlite3` unless `DJANGO_SQLITE_PATH` overrides it. WhiteNoise serves static files. [Django settings](config/settings.py)
 
 | Setting | Purpose |
 | --- | --- |
-| `DJANGO_SECRET_KEY`, `DJANGO_DEBUG` | Stable local signing key and debug mode; use a private key and disable debug in production. |
+| `DJANGO_SECRET_KEY`, `DJANGO_DEBUG` | A stable local key keeps sessions valid across restarts. Production requires a nonblank secret with `DJANGO_DEBUG=0`. |
 | `DJANGO_ALLOWED_HOSTS` | Comma-separated accepted hosts. |
 | `DJANGO_CORS_ALLOWED_ORIGINS`, `DJANGO_CSRF_TRUSTED_ORIGINS` | Explicit frontend origins, including the port during development. |
 | `DJANGO_FRONTEND_BASE_URL` | Browser redirects and password-reset links. |
@@ -43,42 +38,25 @@ Use `config/settings.py` for current defaults.
 | `DJANGO_EMAIL_HOST`, `DJANGO_EMAIL_PORT`, `DJANGO_EMAIL_USE_TLS` | SMTP configuration when using an SMTP backend. |
 | `DJANGO_EMAIL_HOST_USER`, `DJANGO_EMAIL_HOST_KEY`, `DJANGO_EMAIL_TIMEOUT` | Delivery credentials and timeout; keep credentials out of source control. |
 
-For Docker hot reload and dependency volumes, use the
-[deployment README](../deploy/README.md).
+## 🗺️ API routes
 
-## 🔐 Authentication API
+<a id="-authentication-api"></a>
 
-Start with the [account routes](apps/authentication/urls.py) to trace a request
-from a form. The [serializers](apps/authentication/serializers.py) validate the
-inputs and implement email login. The [views](apps/authentication/views.py)
-create accounts and issue password-reset links. The [account tests](apps/authentication/tests/)
-exercise registration, login and recovery through those HTTP endpoints.
+### Authentication API
 
-Registration, login and reset preserve passwords exactly, including leading and
-trailing spaces. Request serializers reject malformed credential/link types with
-HTTP 400; email addresses are trimmed and normalized. Registration returns an
-explicit client error for duplicate identities and rolls back account creation,
-required onboarding and session creation together if any step fails. Recovery
-responses remain generic for valid email-shaped input.
+| POST endpoint | Request body | Success |
+| --- | --- | --- |
+| `/auth/register/` | `email`, `password`, optional `username` | `access`, `refresh`, `username`, `email` and a confirmation message. |
+| `/auth/login/` | `email` or `username`, plus `password` | `access`, `refresh`, `username` and `email`. |
+| `/auth/refresh/` | `refresh` | A new access token. |
+| `/auth/forgot-password/` | `email` | The same confirmation for known and unknown accounts. |
+| `/auth/reset-password/` | `uid`, `token`, `password` | Sets the new password for a valid link. |
 
-- `POST /auth/register/`
-  - Body: `email`, `password`, and optional `username`
-  - Enforces configured Django password validators, including similarity to the prospective username/email; invalid passwords return HTTP 400 before account creation.
-  - Returns: `access`, `refresh`, `username`, `email`, and a success message
-- `POST /auth/login/`
-  - Body: `email`, `password`
-  - Returns: `access`, `refresh`, `username`, and `email`
-- `POST /auth/refresh/`
-  - Body: `refresh`
-  - Returns a new access token
-- `POST /auth/forgot-password/`
-  - Body: `email`
-  - Always returns a generic success response for valid email-shaped input
-- `POST /auth/reset-password/`
-  - Body: `uid`, `token`, `password`
-  - Validates passwords against the existing user and preserves password whitespace exactly.
+Account requests normalize email and preserve password whitespace. Invalid credential or reset-link types return HTTP 400. Registration validates the password against the prospective user and rejects duplicate identities. Account creation, required onboarding and session issuance commit together. Reset validates the new password against the existing user. [Routes](apps/authentication/urls.py) · [Serializers](apps/authentication/serializers.py) · [Views](apps/authentication/views.py) · [Account tests](apps/authentication/tests/)
 
-## 🔔 Notification API
+<a id="-notification-api"></a>
+
+### Notification API
 
 All `/api/` endpoints require a JWT access token. Notification querysets are
 always scoped to the authenticated recipient.
@@ -134,28 +112,13 @@ Plain text, HTML, reply-to, cc and bcc use Anymail's maintained serialization.
 
 ## 🔌 MCP integration
 
-The [MCP README](apps/mcp/README.md#framework) explains shared transport,
-OAuth, configuration, and verification.
+The optional MCP profile provides a sample `connection_status` tool. Applications built from the template supply their own tools and permissions. [MCP guide](apps/mcp/README.md)
 
-The template is disabled by default and provides a sample connection tool;
-derived applications implement and enable their own tools.
-
-Connection manifests and artwork live in
-[chatgpt/](apps/mcp/README.md#chatgpt).
+<a id="checks"></a>
 
 ## 🧪 Checks
 
-Backend tests live in an owning `tests/` package beside each app or configuration
-module. Use descriptive `test_*.py` filenames and behavior-based test class names,
-keep `__init__.py` empty, and put shared setup/builders in fixture-only modules
-such as `helpers.py`. Helpers must not define test cases or import test modules.
-Split independent behavior groups when that makes failures easier to locate;
-keep related end-to-end scenarios together.
-
-Authentication packages share registration, login, password recovery/reset and
-recovery-privacy groups. Configuration owns production settings and email
-configuration/delivery. The canonical MCP framework has identical profile, OAuth
-and transport test modules in all three applications; app tools remain app-owned.
+Use Django’s test runner from the repository root with the explicit `backend` label. Keep regression cases with the app or configuration they exercise. [Backend file placement](../docs/ARCHITECTURE.md#backend)
 
 Notification API tests remain in `apps/notifications/tests/`. The default profile
 keeps MCP disabled; run the enabled profile described in the MCP guide as well.
@@ -171,11 +134,6 @@ uv run --locked --project backend python backend/manage.py makemigrations --chec
 
 ## 🛠️ Maintenance
 
-Keep registration and reset validation against the prospective/existing user,
-preserve password whitespace, and retain generic account-recovery responses.
-Notification operations remain recipient-scoped; bulk mutations are atomic.
-Preserve pending/error handling through response parsing in the frontend.
-
 Maintain the Python 3.12 constraint in `pyproject.toml`; declare dependencies
 in `pyproject.toml` and commit `uv.lock`. Use `uv add --project backend <package>`
 or `uv lock --project backend --upgrade-package <package>` for deliberate changes,
@@ -185,10 +143,4 @@ See [Docker dependency maintenance](../deploy/README.md#development-dependency-r
 
 ## 🚀 Production
 
-Use the [production launch guide](../deploy/production/README.md)
-for private configuration, exact proxy trust, migrations, static files and readiness.
-Production sessions/CSRF cookies require HTTPS with debug disabled; backend ports
-remain private. Local Docker files are development tools, not production release inputs.
-
-See the [production verification checklist](../deploy/production/README.md#-independent-production-verification).
-The template is an onboarding example without an active production target.
+The template provides an example release configuration for adopting apps. The deployment guide owns host settings, proxy trust and release acceptance. [Production releases](../deploy/README.md#-production-releases) · [Release checks](../deploy/README.md#release-checks)

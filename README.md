@@ -22,11 +22,17 @@ and the development and automation tooling used by Notoli and MacroMapper.
 
 ## 📚 Documentation
 
-- [Backend](backend/README.md) — setup, APIs, authentication, email, and MCP.
-- [Frontend](frontend/README.md) — setup, pages, components, and tests.
-- [Deployment](deploy/README.md) — local Docker, configuration, and live-server guides.
-- [GitHub setup and workflows](.github/_README.md) — first-PR setup and automation.
-- [Changelog](CHANGELOG.md) — project updates.
+- **[Architecture](docs/ARCHITECTURE.md):** See how the components fit together.
+- **[Agent guide](AGENTS.md):** Follow the working agreements.
+- **[Backend](backend/README.md):** Explore the APIs.
+- **[MCP](backend/apps/mcp/README.md):** Explore the tools and permissions.
+- **[Frontend](frontend/README.md):** Build and test the UI.
+- **[Deployment](deploy/README.md):** Run Docker locally and review the release example.
+- **[Tickets](docs/TICKETS.md):** Write and update tickets.
+- **[Setup](docs/SETUP.md):** Configure the repository.
+- **[Workflows](docs/WORKFLOWS.md):** Follow the pipelines.
+- **[Maintenance](docs/MAINTENANCE.md):** Maintain the automation.
+- **[Changelog](CHANGELOG.md):** See what changed.
 
 ## 📜 License
 

@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented in this file.
 
+## 2026-11-28
+
+### Added
+
+- Map repository file placement and document contributor agreements for readable code, ownership and parity across JudeVerse. [Architecture](docs/ARCHITECTURE.md) · [Contributor guide](AGENTS.md)
+- Document issue fields, relationships and status changes around a plain description. [Ticket structure](docs/TICKETS.md)
+- Diagram GitHub pipelines by trigger and document automation upkeep. [Workflows](docs/WORKFLOWS.md) · [Maintenance](docs/MAINTENANCE.md)
+- Reproduce the template’s GitHub settings, CodeQL checks, Dependabot schedules and Detailed Kanban View. [Setup](docs/SETUP.md)
+
+### Changed
+
+- Collect shared account API fields, session behavior and MCP registration in their component guides for both sister apps.
+- Combine local Docker, production releases, verification and recovery in the [deployment guide](deploy/README.md).
+
 ## 2026-11-27
 
 ### Fixed
