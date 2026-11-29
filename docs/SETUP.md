@@ -127,21 +127,7 @@ Under **Settings → Rules → Rulesets**, recreate **Main Branch Protection** a
 | Merge methods | Merge commit, squash and rebase are allowed. Requiring branches to be up to date is off. |
 | Bypass | One repository-role entry (role ID `5`) with **For pull requests only**. Review who holds that role in a new repo before granting the equivalent exception. |
 
-Open a same-repository PR so GitHub sees the check names. The active template ruleset requires these 20 contexts. Preserve the spelling, spaces and caller prefixes.
-
-| Group | Required contexts |
-| --- | --- |
-| Lints | `Lints / Detect Changes`, `Lints / Lint Frontend (ESLint + Prettier)`, `Lints / Lint Backend (Ruff)`, `Lints / Lint Results` |
-| Tests | `Tests / Detect Changes`, `Tests / Frontend Tests (React)`, `Tests / Backend Tests (Django)`, `Tests / Test Results`, `Tests / Automation Tests (Node)` |
-| CodeQL | `CodeQL / Detect CodeQL Scope`, `CodeQL / Analyze Python`, `CodeQL / Analyze JavaScript/TypeScript`, `CodeQL / Analyze GitHub Actions` |
-| Vulnerability | `Vulnerability / Vulnerability` |
-| Malware | `Malware / Malware` |
-| AI Code Review | `AI Code Review / Obi-Wan Code-nobi code review` |
-| AI Build Sheriff Review | `AI Build Sheriff Review / Lint Eastwood build sheriff review` |
-| AI Security Review | `AI Security Review / RoboCop security review` |
-| Policy | `Auto Merge`, `Dependabot Policy` |
-
-The ruleset binds `Auto Merge`, `Tests / Automation Tests (Node)` and `Dependabot Policy` to GitHub Actions (integration `15368`). Other entries are matched by context name. The PR pipeline also runs a secret scan, which has no separate required-context entry in this ruleset. The named CodeQL checks cover scope and analyzers. A standalone parent `CodeQL` requirement would leave some PRs pending. [CI jobs](../.github/workflows/ci-orchestrator.yml)
+Require the common, application, and reviewer profiles from GitHub Actions (integration `15368`). Preserve the exact names, spaces, and caller prefixes. Open fresh same-repository and Dependabot PRs to verify the contexts before activating them. The profile covers Gitleaks, development image builds, and scope-aware CodeQL jobs. A standalone Code Scanning `CodeQL` requirement would leave some PRs pending. [Required check profiles](https://github.com/VanillaIceCube/infrastructure/blob/main/.github/config/required-checks.json) · [Rollout and verification](https://github.com/VanillaIceCube/infrastructure/blob/main/docs/MAINTENANCE.md#main-branch-required-checks)
 
 After the protected follow-up lands on `main`, verify that it emits `Dependabot Policy` on the current head before adding the requirement and enabling native auto-merge. Bring fork contributions onto a trusted same-repository branch for credentialed reviews. [Dependabot policy caller](../.github/workflows/ci-auto-merge.yml)
 
