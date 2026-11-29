@@ -170,7 +170,7 @@ A derived app supplies its own domain and networks before activating this releas
 
 ### Release sequence
 
-The [deployment workflow](../.github/workflows/ci-deploy.yml) uploads the app’s Compose file, configuration and environment into a private incoming directory for each attempt.
+The [deployment workflow](../.github/workflows/ci-deploy.yml) uploads the app’s Compose file, configuration and environment into a private incoming directory for each attempt. Infrastructure promotes the shared gateway separately and verifies the reviewed source, the executing workflow, and the identities of the original and retrying actors. [Gateway promotion policy](https://github.com/VanillaIceCube/infrastructure/blob/c4e9683cf576f1fff9d783f5df0bf338d8850e90/gateway/README.md#operations)
 
 ```mermaid
 flowchart TD
