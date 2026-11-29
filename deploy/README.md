@@ -2,6 +2,8 @@
 
 [Local development](#-local-development) · [Production releases](#-production-releases) · [Verification and recovery](#-verification-and-recovery)
 
+<a id="scope-and-ownership"></a>
+
 ## 🧭 Scope and ownership
 
 FullStackTemplate owns the local Docker profiles and an example production configuration for adopting apps. Infrastructure owns the shared gateway, TLS and release launcher. The template has no active `env-prod` branch.
@@ -28,7 +30,7 @@ if (-not (Test-Path deploy/db.sqlite3 -PathType Leaf)) { throw "deploy/db.sqlite
 
 <a id="local-docker-with-applicationlocalhost"></a>
 
-### 💻 Local Docker with `fullstacktemplate.localhost`
+### Local Docker with `fullstacktemplate.localhost`
 
 After [preparing the local files](#-local-development), start both services and migrate the database.
 
@@ -48,9 +50,8 @@ mode and trusts no forwarded proxy headers. It supplies a stable development-onl
 signing-key fallback when the local key is blank. Production requires its own key.
 No certificate, Nginx or shared local ingress is needed.
 
-<a id="standalone-https-and-image-checks"></a>
 
-### 🔐 Standalone HTTPS and image checks
+### Standalone HTTPS and image checks
 
 Use the [same local files](#-local-development) for HTTPS. Stop the hot-swap stack before switching profiles.
 
@@ -95,7 +96,9 @@ proxy/backend addresses and exact proxy trust together in Compose.
 
 <a id="routing-and-persistence"></a>
 
-### ⚙️ Configuration and routing
+<a id="-configuration-and-routing"></a>
+
+### Configuration and routing
 
 The env example uses localhost origins and console email. Reset messages stay in
 local logs unless you explicitly configure a real backend. Keep real credentials
@@ -116,9 +119,8 @@ for actual upgrade requests. Official Nginx startup expands only
 `LOCAL_SERVER_NAME` and `LOCAL_HTTPS_ORIGIN`; Nginx request variables remain intact.
 Production ingress, Cloudflare, certificates and trust remain Infrastructure-owned.
 
-<a id="local-persistence-and-troubleshooting"></a>
 
-### 🛟 Local persistence and troubleshooting
+### Local persistence and troubleshooting
 
 Both profiles persist SQLite at `deploy/db.sqlite3`. Never replace existing data
 with an empty file. If Docker previously created a directory there, stop the
@@ -139,7 +141,9 @@ If needed, add `127.0.0.1 fullstacktemplate.localhost` to your local hosts file.
 
 <a id="vite-build-interface"></a>
 
-### 🔌 MCP integration
+<a id="-mcp-integration"></a>
+
+### MCP integration
 
 The app-owned connector is opt-in locally. Set `DJANGO_MCP_ENABLED=1` in
 `deploy/.env` and recreate development containers or rebuild the HTTPS stack.
@@ -153,9 +157,8 @@ origin or secure tunnel with consistent issuer, allowed host and CSRF origin;
 registrations separate from production. See the
 [MCP framework and app guide](../backend/apps/mcp/README.md).
 
-<a id="development-dependency-reproducibility"></a>
 
-### 📦 Development dependency reproducibility
+### Development dependency reproducibility
 
 Both backend Dockerfiles install uv using isolated, binary-only pip with reviewed
 SHA-256 hashes from [PyPI's uv 0.13.8 release](https://pypi.org/pypi/uv/0.13.8/json).

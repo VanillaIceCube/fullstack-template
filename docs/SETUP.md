@@ -1,4 +1,6 @@
-# FullStackTemplate setup
+# 🧰 FullStackTemplate setup
+
+<a id="fullstacktemplate-setup"></a>
 
 ## 💻 Local development
 
@@ -6,7 +8,7 @@ Start the Docker development profile and open `http://fullstacktemplate.localhos
 
 ## 🧪 Verify locally
 
-With the development profile running, open `http://fullstacktemplate.localhost:3000` and confirm the app can reach its backend. For a native checkout, run the frontend suite from `frontend/` with `npm test` and the backend suite from the repository root with `uv run --locked --project backend python backend/manage.py test backend`. [Frontend checks](../frontend/README.md) · [Backend checks](../backend/README.md)
+Open `http://fullstacktemplate.localhost:3000` and confirm the frontend can reach its backend. The component guides list the commands for testing a native checkout. [Frontend checks](../frontend/README.md#-checks) · [Backend checks](../backend/README.md#-checks)
 
 ---
 
@@ -18,7 +20,9 @@ Follow this walkthrough when creating a repository from the template or restorin
 
 Set the new app's local hostname and environment names in its Docker configuration. Check the frontend API origin, Django hosts and CSRF origins together. For an app that exposes MCP, configure its public issuer, resource URL and client registration for that app. Keep example environment files safe to commit and put real values in the local ignored environment files. Start the app and exercise a browser-to-backend request before configuring GitHub. [Docker configuration](../deploy/README.md#-configuration-and-routing) · [Backend settings](../backend/README.md) · [MCP guide](../backend/apps/mcp/README.md)
 
-### ⚙️ GitHub settings
+<a id="-github-settings"></a>
+
+### GitHub settings
 
 Configure these settings on the new repository's default branch before activating required checks. The values below were checked against FullStackTemplate on November 28, 2026.
 
@@ -67,7 +71,7 @@ All five entries specify `daily` at `00:00` with no timezone override. Dependabo
 
 #### Native issue tracking
 
-Open the owner's **Settings → Planning** and reuse the existing issue types and native single-select fields. If onboarding under another owner, configure the six types and the Priority, Domain and Size choices listed in the ticket guide. RoboCop uses the Bug type for new security tickets. Set the optional Actions variable `ROBOCOP_PARENT_ISSUE` to a parent issue number in the adopting repo if its alert tickets should be grouped. Leave labels to external automations. Milestones and Projects are unused for this workflow. [Types, statuses and field choices](TICKETS.md)
+Open the owner's **Settings → Planning** and reuse the existing issue types and native single-select fields. If onboarding under another owner, configure the six types and the Priority, Domain and Size choices listed in the ticket guide. RoboCop uses the Bug type for new security tickets. Set the optional Actions variable `ROBOCOP_PARENT_ISSUE` to a parent issue number in the adopting repo if its alert tickets should be grouped. [Types, statuses and field choices](TICKETS.md)
 
 #### Recreate the Detailed Kanban View
 
@@ -85,7 +89,7 @@ Open the new repository's **Issues** tab. Create a saved repository view, enter 
 
 Save the view, reopen it from **Issues**, and compare a card with the reference board. An open issue's native status determines its column and its issue type determines its swimlane. The new repo gets its own saved-view URL.
 
-### 🔑 Credentials and integrations
+### Credentials and integrations
 
 #### Reviewer identities
 
@@ -108,7 +112,9 @@ The template has no active production target. A deploying app supplies its own d
 
 For a deploying app, set Actions variables `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PATH`, `DEPLOY_HOST_FINGERPRINT` and optionally `DEPLOY_PORT` (default 22). Store `DEPLOY_SSH_KEY` and `DJANGO_SECRET_KEY` as repository Actions secrets. Configure outbound email variables and `DJANGO_EMAIL_HOST_KEY` for the selected mail backend. The workflow uses its job token for GHCR. The source template has no active `env-prod` branch. Create production configuration only when onboarding a real release target. [Deployment workflow](../.github/workflows/ci-deploy.yml)
 
-### 🔒 Branch protection
+<a id="-branch-protection"></a>
+
+### Branch protection
 
 #### Main branch required checks
 
@@ -139,7 +145,7 @@ The ruleset binds `Auto Merge`, `Tests / Automation Tests (Node)` and `Dependabo
 
 After the protected follow-up lands on `main`, verify that it emits `Dependabot Policy` on the current head before adding the requirement and enabling native auto-merge. Bring fork contributions onto a trusted same-repository branch for credentialed reviews. [Dependabot policy caller](../.github/workflows/ci-auto-merge.yml)
 
-### 🧪 Verify the new repository
+### Verify the new repository
 
 #### Shared validator commands
 

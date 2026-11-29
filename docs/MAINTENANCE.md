@@ -1,25 +1,20 @@
-# FullStackTemplate maintenance
+# 🛠️ FullStackTemplate maintenance
 
-## Scope and ownership
+<a id="fullstacktemplate-maintenance"></a>
+
+<a id="scope-and-ownership"></a>
+
+## 🧭 Scope and ownership
 
 FullStackTemplate owns the application blueprint and the example pipelines inherited by Notoli and MacroMapper. Infrastructure maintains shared CI, scanners and release tooling. AgentHub maintains AI review and alert triage. Each adopting app owns its triggers, permissions, credentials and required checks. [Shared CI contracts](https://github.com/VanillaIceCube/infrastructure/blob/main/docs/MAINTENANCE.md#shared-ci-for-applications) · [Reviewer contracts](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/MAINTENANCE.md#-reviewers-and-alert-triage)
 
-For each shared change, inventory every repository as required, not applicable
-with reason, already satisfied with evidence, or deferred with reason, owner,
-tracking issue and acceptance. Validate the canonical source, then propagate through
-independent reviewed PRs. Verify required checks, reviewer verdicts, documentation,
-configuration and relevant acceptance on final PR heads and main. Record exact
-PR/issue/commit/evidence links and deployment impact. Close the parent only after
-all required downstream adoptions are merged and verified or explicitly accepted
-as tracked deferrals; template-only success is insufficient. Prefer behavioral
-parity, immutable manifests and explicit exceptions over byte equality of app policy.
+<a id="shared-changes"></a>
 
-When consolidating duplicate issues, retain original URLs, unique acceptance,
-comments and Project history with bidirectional links. Superseded unfinished work
-is not completed. Retain separate app-specific, in-flight, security-managed and
-runtime-acceptance work. Preserve assignees/fields/status and avoid adding labels
-that trigger automation. Reorganization grants no merge, deployment, schedule,
-credential-rotation or security-bypass authority.
+## 🔄 Shared changes
+
+Record which repositories need the change, which already meet it, and which can be excluded. Give each deferral an owner, tracking issue and acceptance condition. Verify the canonical implementation first, then each approved adoption through its own reviewed PR, required checks and release criteria. Keep links to that evidence on the parent ticket. Close it after each required adoption is verified or the owner explicitly accepts the tracked deferral. [Ticket relationships and completion](TICKETS.md)
+
+When consolidating tickets, link the original issues and retain unique decisions, assignees, fields and historical evidence. Keep independently actionable or security-managed work on its own ticket.
 
 ### Main-first releases
 

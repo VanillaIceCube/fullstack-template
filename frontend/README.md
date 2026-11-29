@@ -1,35 +1,10 @@
-# 🎨 FullStackTemplate frontend
+# 🖥️ FullStackTemplate frontend
 
-The React application uses Vite and Material UI for pages, navigation,
-authentication, and the application shell.
+The React frontend uses Vite and Material UI for authentication, navigation and the starter home page.
 
 ## 🧭 Structure
 
-- `docker/`: production/development Dockerfiles and Nginx configuration.
-  Docker builds keep `frontend/` as their context. `Dockerfile.dockerignore` and
-  `Dockerfile.hotswap.dockerignore` live beside their matching Dockerfiles and keep
-  exclusion paths relative to the frontend context.
-- `src/theme.js`: application palette, document typography, shared Material UI defaults
-  and the existing CSS color variables, applied through `ThemeProvider` and `CssBaseline`.
-- `src/index.css`: platform font rendering and remaining app-specific global rules,
-  loaded by `src/index.jsx`. Keep responsive page geometry in the owning component.
-- `src/components/`: reusable interface components.
-  Standard components maintained across the three apps live in [src/components/app-core/](src/components/app-core/).
-- `src/pages/`: application pages and routes.
-- `src/services/`: API requests, response parsing in `http/apiResponse.js` and session storage in `authentication/sessionState.js`.
-- `src/hooks/`: reactive session access and shared notification lifecycle behavior.
-- `src/test-helpers/`: reusable rendering helpers.
-  App, startup and feature tests stay beside the files they exercise.
-
-Use PascalCase `.jsx` filenames for React components and pages, including components
-that return `null`. Hooks use `useName.js`. Services and plain data use `.js`. Test
-helpers that render JSX use `.jsx`. Frontend lint checks JSX markup and the component
-and hook filename patterns.
-
-Under `components/`, `pages/`, `hooks/` and `services/`, put every module and its
-adjacent test in exactly one purpose-named subfolder. Use lowercase names with hyphens between words.
-
-### Where to change things
+Start with the entry points below. The architecture guide covers folder ownership, module names, and which source files need a sibling test. [Frontend file placement](../docs/ARCHITECTURE.md#frontend)
 
 | To change | Start here |
 | --- | --- |
@@ -50,8 +25,7 @@ npm ci
 npm start
 ```
 
-Open `http://fullstacktemplate.localhost:3000`. For Docker hot reload, follow the
-[deployment guide](../deploy/README.md).
+Vite listens on local port 3000. The Docker profile also sets the application hostname and API origin. [Local Docker setup](../deploy/README.md#-local-development)
 
 ## ⚙️ Configuration
 
@@ -94,18 +68,7 @@ in the profile menu when the connector is enabled.
 
 ## 🔐 Sessions and connections
 
-FullStackTemplate owns the reusable session, notification and route-boundary
-contract. The local implementation rollout covers all repositories:
-
-| Repository | Applicability and implementation |
-| --- | --- |
-| FullStackTemplate | Required; canonical store, hooks, boundary and regression suites implemented. |
-| MacroMapper | Required; shared implementation and tests applied, retaining its API/error adapters and diary routes. |
-| Notoli | Required; shared implementation and tests applied, retaining board navigation, pending route slots and always-enabled connections. |
-| Infrastructure | Not applicable; it has no frontend application. |
-
-This inventory records frontend implementation coverage; merge, release and
-production authorization remain governed by the shared rollout policy.
+FullStackTemplate owns the session store and hooks used by both sister apps.
 
 `src/services/authentication/sessionState.js` is the sole owner of the compatible access/refresh
 and username/email storage keys. Its cached snapshots and subscriptions feed
@@ -116,7 +79,7 @@ the hook for rendering, and the store operations for writes. The unrelated
 `pendingSnackbar` key remains the login-message handoff.
 
 The application shell and protected content reset on account changes, including
-open menus, private drafts and Notoli's board drawer state. Async continuations
+open menus, private drafts and account-scoped navigation. Async continuations
 use `useSessionGuard` before account-scoped navigation or global UI updates. Authentication forms also check the current URL so a late response cannot take over after navigation starts.
 Logout/expiry queue their login message before publishing the cleared session;
 root snackbar state preserves successful login/register feedback and excludes
@@ -224,19 +187,11 @@ Test helpers use the actual app theme with only ripple suppression added.
 - Add future product routes behind `AuthenticatedRoute` unless they are
   intentionally public.
 
+<a id="checks"></a>
+
 ## 🧪 Checks
 
-Keep every test beside its implementation with the same basename. Use `.test.jsx`
-for tests that render UI and `.test.js` for plain logic, including hooks tested
-with `renderHook`. Keep behavior and integration scenarios in that owning suite
-using scoped `describe` blocks. Avoid standalone behavior-named or `.integration.test`
-files. Keep reusable helpers in `src/test-helpers/`. Test a domain
-package's public API beside its `index.js` entry point.
-
-Keep shared session, request, connection and navigation regressions aligned across
-FullStackTemplate, MacroMapper and Notoli when the behavior applies. Preserve real
-React Router and Material UI keyboard/exit coverage when consolidating suites;
-app-specific domain and route expectations remain in their owning application.
+Use the real router and Material UI controls to exercise navigation, session changes and keyboard behavior. Folder-specific test placement and exceptions live in the [frontend architecture guide](../docs/ARCHITECTURE.md#frontend).
 
 `AuthForm.test.jsx` checks the accessible heading and native keyboard form
 submission. Direct session-store and hook suites cover hydration, stable snapshots,
@@ -265,17 +220,13 @@ npm run build
 
 ## 🛠️ Maintenance
 
-Shared frontend dependency ranges align across the template and both applications:
-React/React DOM 19.3.1, Material UI/icons 9.5, React Router 8.5.1, and Prettier 3.10.
-Use `react-router` imports. Testing Library belongs in development dependencies;
-TypeScript is explicitly pinned for the tooling peer graph. Keep app-specific
-packages, including Notoli drag-and-drop and its test lint plugin, app-owned.
+Use `package.json` for supported dependency ranges and `package-lock.json` for installed versions. Keep shared React dependencies aligned across the three apps and product-specific packages in their owning app. [Package manifest](package.json) · [Lockfile](package-lock.json)
 
 The frontend temporarily overrides `minimatch@>=9 <11.0.1` to `^11.0.1` for
 [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249).
 ESLint, its config-array, the JSX accessibility plugin and typescript-estree
 still request older majors; upgrading ESLint alone does not remove the advisory.
-The lockfile resolves minimatch 11.0.4. These are build/lint dependencies, not
+These are build/lint dependencies, not
 browser globbing APIs. Keep the version selector scoped to the affected modern
 API family; do not apply it to legacy callable minimatch 3 consumers.
 
@@ -297,5 +248,6 @@ See [Docker dependency maintenance](../deploy/README.md#development-dependency-r
 
 ## 📚 Reference
 
-- [Backend and MCP integration](../backend/README.md).
+- [Backend APIs](../backend/README.md).
+- [MCP permissions and client setup](../backend/apps/mcp/README.md).
 - [Local Docker and production releases](../deploy/README.md).

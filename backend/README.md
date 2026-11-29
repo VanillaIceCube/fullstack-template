@@ -1,15 +1,16 @@
-# 🛠️ FullStackTemplate backend
+# 🐍 FullStackTemplate backend
 
-The Django REST Framework backend owns application data, authentication,
-permissions, notifications, and application integrations.
+The Django backend provides the shared account, password recovery and notification APIs used by the template’s applications.
 
 ## 🧭 Structure
 
-- `config/`: settings and server entry points.
-- `docker/`: production/development Dockerfiles and their matching Dockerfile-specific
-  ignore files; keep `backend/` as the build context.
-- `apps/authentication/`, `apps/notifications/`: accounts and notifications.
-- `apps/mcp/`: shared `framework/`, application `tools/`, and `chatgpt/` packaging.
+Start at the project URL configuration to trace a request to its Django app. The architecture guide lists folder owners and test locations. [Root routes](config/urls.py) · [Backend layout](../docs/ARCHITECTURE.md#backend)
+
+| To change | Start here |
+| --- | --- |
+| Account registration, login or password recovery | [Authentication](apps/authentication/) |
+| Recipient notifications | [Notifications](apps/notifications/) |
+| Runtime settings and mail | [Django settings](config/settings.py) |
 
 ## 💻 Local development
 
@@ -21,7 +22,6 @@ uv run --locked --project backend python backend/manage.py migrate
 uv run --locked --project backend python backend/manage.py runserver 8000
 ```
 
-Local settings can be supplied in ignored `backend/.env`.
 For Docker hot reload, follow the [deployment guide](../deploy/README.md).
 
 ## ⚙️ Configuration
@@ -43,10 +43,11 @@ Use `config/settings.py` for current defaults.
 | `DJANGO_EMAIL_HOST`, `DJANGO_EMAIL_PORT`, `DJANGO_EMAIL_USE_TLS` | SMTP configuration when using an SMTP backend. |
 | `DJANGO_EMAIL_HOST_USER`, `DJANGO_EMAIL_HOST_KEY`, `DJANGO_EMAIL_TIMEOUT` | Delivery credentials and timeout; keep credentials out of source control. |
 
-For Docker hot reload and dependency volumes, use the
-[deployment README](../deploy/README.md).
+## 🗺️ API routes
 
-## 🔐 Authentication API
+<a id="-authentication-api"></a>
+
+### Authentication API
 
 Start with the [account routes](apps/authentication/urls.py) to trace a request
 from a form. The [serializers](apps/authentication/serializers.py) validate the
@@ -78,7 +79,9 @@ responses remain generic for valid email-shaped input.
   - Body: `uid`, `token`, `password`
   - Validates passwords against the existing user and preserves password whitespace exactly.
 
-## 🔔 Notification API
+<a id="-notification-api"></a>
+
+### Notification API
 
 All `/api/` endpoints require a JWT access token. Notification querysets are
 always scoped to the authenticated recipient.
@@ -134,28 +137,13 @@ Plain text, HTML, reply-to, cc and bcc use Anymail's maintained serialization.
 
 ## 🔌 MCP integration
 
-The [MCP README](apps/mcp/README.md#framework) explains shared transport,
-OAuth, configuration, and verification.
+The optional MCP profile provides a sample `connection_status` tool. Applications built from the template supply their own tools and permissions. [MCP guide](apps/mcp/README.md)
 
-The template is disabled by default and provides a sample connection tool;
-derived applications implement and enable their own tools.
-
-Connection manifests and artwork live in
-[chatgpt/](apps/mcp/README.md#chatgpt).
+<a id="checks"></a>
 
 ## 🧪 Checks
 
-Backend tests live in an owning `tests/` package beside each app or configuration
-module. Use descriptive `test_*.py` filenames and behavior-based test class names,
-keep `__init__.py` empty, and put shared setup/builders in fixture-only modules
-such as `helpers.py`. Helpers must not define test cases or import test modules.
-Split independent behavior groups when that makes failures easier to locate;
-keep related end-to-end scenarios together.
-
-Authentication packages share registration, login, password recovery/reset and
-recovery-privacy groups. Configuration owns production settings and email
-configuration/delivery. The canonical MCP framework has identical profile, OAuth
-and transport test modules in all three applications; app tools remain app-owned.
+Use Django’s test runner from the repository root with the explicit `backend` label. Keep regression cases with the app or configuration they exercise. [Backend file placement](../docs/ARCHITECTURE.md#backend)
 
 Notification API tests remain in `apps/notifications/tests/`. The default profile
 keeps MCP disabled; run the enabled profile described in the MCP guide as well.
@@ -171,11 +159,6 @@ uv run --locked --project backend python backend/manage.py makemigrations --chec
 
 ## 🛠️ Maintenance
 
-Keep registration and reset validation against the prospective/existing user,
-preserve password whitespace, and retain generic account-recovery responses.
-Notification operations remain recipient-scoped; bulk mutations are atomic.
-Preserve pending/error handling through response parsing in the frontend.
-
 Maintain the Python 3.12 constraint in `pyproject.toml`; declare dependencies
 in `pyproject.toml` and commit `uv.lock`. Use `uv add --project backend <package>`
 or `uv lock --project backend --upgrade-package <package>` for deliberate changes,
@@ -185,10 +168,4 @@ See [Docker dependency maintenance](../deploy/README.md#development-dependency-r
 
 ## 🚀 Production
 
-Use the [production launch guide](../deploy/README.md#-production-releases)
-for private configuration, exact proxy trust, migrations, static files and readiness.
-Production sessions/CSRF cookies require HTTPS with debug disabled; backend ports
-remain private. Local Docker files are development tools, not production release inputs.
-
-See the [production verification checklist](../deploy/README.md#release-checks).
-The template is an onboarding example without an active production target.
+The template provides an example release configuration for adopting apps. The deployment guide owns host settings, proxy trust and release acceptance. [Production releases](../deploy/README.md#-production-releases) · [Release checks](../deploy/README.md#release-checks)

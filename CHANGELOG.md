@@ -14,6 +14,7 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- Clarify where to find shared MCP behavior, frontend file-placement rules and deployment instructions.
 - Combine local Docker, production releases, verification and recovery in the [deployment guide](deploy/README.md).
 
 ## 2026-11-27

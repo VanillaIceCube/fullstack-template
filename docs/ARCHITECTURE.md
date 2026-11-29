@@ -1,8 +1,12 @@
-# FullStackTemplate architecture
+# 🏗️ FullStackTemplate architecture
+
+<a id="fullstacktemplate-architecture"></a>
 
 FullStackTemplate supplies the React/Django foundation for Notoli and MacroMapper and is the source of their shared Python MCP framework. Add a feature here when both apps can adopt its behavior. Each app owns its product data, accounts, OAuth issuer, grants and tools.
 
-## Repository root and GitHub
+<a id="repository-root-and-github"></a>
+
+## 📁 Repository root and GitHub
 
 | Location | What belongs here |
 | --- | --- |
@@ -15,7 +19,9 @@ Use JavaScript for executable GitHub automation helpers. A shared CI gate or sca
 
 The template currently tracks workflow YAML and Dependabot configuration under `.github/`. For a helper unique to this repository, add `.github/scripts/<name>.js` and wire its `.test.js` into CI. Keep workflow and action metadata in YAML, fixtures and configuration in their data formats, and instructions in Markdown. Workflow steps may invoke tools from their owning directories, as the generated deployment workflow does with Python in `deploy/production/`. [GitHub setup](SETUP.md) · [Workflow guide](WORKFLOWS.md)
 
-## Frontend
+<a id="frontend"></a>
+
+## 🖥️ Frontend
 
 A login starts in `frontend/src/pages/authentication/Login.jsx`. The auth client posts to `/auth/login/`, Django validates the credentials and returns the JWT pair, and `sessionState.js` publishes the signed-in browser session. The HTTP client supplies its access token on protected requests. For example, Django filters notification results to the signed-in recipient. [Login page](../frontend/src/pages/authentication/Login.jsx) · [Auth client](../frontend/src/services/authentication/authApiClient.js) · [Notification view](../backend/apps/notifications/views.py)
 
@@ -44,7 +50,9 @@ In `frontend/src/`, organize `components/`, `pages/`, `hooks/` and `services/` o
 
 The one current exception is `src/theme.js`. The startup test mounts the real app and asserts rendered CSS variables, control styling and document fonts. That is where to test changes to those theme settings. The other source modules, including the entry point and rendering helper, have sibling tests. [Startup test](../frontend/src/index.test.jsx) · [Rendering helper test](../frontend/src/test-helpers/utils.test.jsx)
 
-## Backend
+<a id="backend"></a>
+
+## 🐍 Backend
 
 | Location under `backend/` | Where to put a change |
 | --- | --- |
@@ -66,7 +74,9 @@ The one current exception is `src/theme.js`. The startup test mounts the real ap
 
 For example, a change to shared OAuth discovery belongs in the framework and its tests. A tool that reads a user's board belongs in Notoli. [Backend guide](../backend/README.md) · [MCP guide](../backend/apps/mcp/README.md)
 
-## Deployment
+<a id="deployment"></a>
+
+## 🚀 Deployment
 
 | Location | Where to put a change |
 | --- | --- |
