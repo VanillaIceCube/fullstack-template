@@ -23,7 +23,9 @@ and the development and automation tooling used by Notoli and MacroMapper.
 ## 📚 Documentation
 
 - **[Architecture](docs/ARCHITECTURE.md):** See how the components fit together.
+- **[Agent guide](AGENTS.md):** Follow the working agreements.
 - **[Backend](backend/README.md):** Explore the APIs.
+- **[MCP](backend/apps/mcp/README.md):** Explore the tools and permissions.
 - **[Frontend](frontend/README.md):** Build and test the UI.
 - **[Deployment](deploy/README.md):** Run Docker locally and review the release example.
 - **[Tickets](docs/TICKETS.md):** Write and update tickets.
