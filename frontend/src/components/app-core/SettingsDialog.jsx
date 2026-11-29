@@ -56,7 +56,13 @@ export default function SettingsDialog({ open, onClose }) {
       aria-labelledby="settings-title"
       slotProps={{
         paper: {
-          sx: { m: 2, width: 'calc(100% - 32px)', borderRadius: 2, color: 'var(--surface-text)' },
+          sx: {
+            m: 2,
+            width: 'calc(100% - 32px)',
+            border: '2.5px solid var(--page-background)',
+            borderRadius: 2,
+            color: 'var(--surface-text)',
+          },
         },
       }}
     >
