@@ -13,6 +13,7 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- Use the repository’s `AGENT_HUB_PUBLISH_REVIEWS` setting to control native PR review publication.
 - Collect shared account API fields, session behavior and MCP registration in their component guides for both sister apps.
 - Combine local Docker, production releases, verification and recovery in the [deployment guide](deploy/README.md).
 
