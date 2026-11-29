@@ -16,3 +16,8 @@ test('surfaces failed and malformed responses', async () => {
   apiFetch.mockResolvedValueOnce(Response.json([]));
   await expect(getSettings()).rejects.toThrow('Invalid settings response.');
 });
+
+test('rejects a successful response containing JSON null', async () => {
+  apiFetch.mockResolvedValueOnce(Response.json(null));
+  await expect(getSettings()).rejects.toThrow('Invalid settings response.');
+});
