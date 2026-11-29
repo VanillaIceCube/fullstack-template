@@ -14,9 +14,11 @@ import {
   Typography,
 } from '@mui/material';
 import { useNavigate } from 'react-router';
+import useSession from '../../hooks/authentication/useSession';
 
 export default function AppNavigationDrawer({ open, setOpen, onOpenSettings }) {
   const navigate = useNavigate();
+  const { accessToken } = useSession();
 
   const goHome = () => {
     setOpen(false);
@@ -80,18 +82,20 @@ export default function AppNavigationDrawer({ open, setOpen, onOpenSettings }) {
             Add application navigation here.
           </Typography>
         </Box>
-        <Box sx={{ pb: 'env(safe-area-inset-bottom)' }}>
-          <Divider sx={{ mx: 1, borderBottomWidth: 2, bgcolor: 'var(--surface-text)' }} />
-          <ListItemButton
-            component="button"
-            aria-haspopup="dialog"
-            onClick={onOpenSettings}
-            sx={{ width: '100%', minHeight: 48, color: 'var(--surface-text)' }}
-          >
-            <ListItemText primary="Settings" />
-            <SettingsIcon fontSize="small" />
-          </ListItemButton>
-        </Box>
+        {accessToken && (
+          <Box sx={{ pb: 'env(safe-area-inset-bottom)' }}>
+            <Divider sx={{ mx: 1, borderBottomWidth: 2, bgcolor: 'var(--surface-text)' }} />
+            <ListItemButton
+              component="button"
+              aria-haspopup="dialog"
+              onClick={onOpenSettings}
+              sx={{ width: '100%', minHeight: 48, color: 'var(--surface-text)' }}
+            >
+              <ListItemText primary="Settings" />
+              <SettingsIcon fontSize="small" />
+            </ListItemButton>
+          </Box>
+        )}
       </Box>
     </Drawer>
   );

@@ -10,6 +10,10 @@ All notable changes to this project are documented in this file.
 - Read and update account settings through the authenticated API or an MCP connection with settings permission. The template starts with an empty set of preferences. [Account settings API](backend/README.md#account-settings-api)
 - Document when to use Context7 and how to set up Playwright MCP for local browser checks. [Contributor guide](AGENTS.md) · [Playwright MCP setup](docs/SETUP.md#playwright-mcp)
 
+### Fixed
+
+- Show account Settings in the navigation drawer only while signed in.
+
 ## 2026-11-28
 
 ### Added
