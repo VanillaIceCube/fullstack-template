@@ -16,7 +16,8 @@
             "authorizationUrl": "https://app.example.com/auth/mcp/authorize/",
             "tokenUrl": "https://app.example.com/auth/mcp/token/",
             "baseScopes": [
-              "fullstacktemplate:connect"
+              "fullstacktemplate:connect",
+              "fullstacktemplate:settings"
             ]
           }
         }

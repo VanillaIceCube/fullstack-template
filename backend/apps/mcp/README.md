@@ -1,6 +1,6 @@
 # 🔌 FullStackTemplate MCP
 
-FullStackTemplate provides the shared MCP transport and OAuth framework used by Notoli and MacroMapper. Its own optional registry exposes one sample tool, `connection_status`.
+FullStackTemplate provides the shared MCP transport and OAuth framework used by Notoli and MacroMapper. Its optional application registry exposes a connection check and account settings.
 
 ## 🧭 Structure
 
@@ -54,7 +54,7 @@ Check the success message and the saved entry in Django admin. The command can e
 
 Set `DJANGO_FRONTEND_BASE_URL` to the React origin and build or start React with `VITE_MCP_ENABLED=1` (Docker build argument `VITE_MCP_ENABLED=1`). The template production profile leaves both flags off.
 
-The default registry is `apps.mcp.tools.server.create_server`. A derived application can select a different registry with `DJANGO_MCP_SERVER_FACTORY`. [Template sample tool](#application-tools)
+The default registry is `apps.mcp.tools.server.create_server`. A derived application can select a different registry with `DJANGO_MCP_SERVER_FACTORY`. [Template tools](#application-tools)
 
 For real adoption, configure an application-owned factory returning
 `create_server(instructions=...)`, explicitly declare OAuth scopes and required
@@ -112,7 +112,7 @@ Keep the backend on a private network. Set `DJANGO_TRUSTED_PROXY_IPS` to the rev
 
 ## 🧰 Application tools
 
-`server.create_server()` supplies the sample `connection_status` tool through the shared framework. It reads no application data and remains disabled by default. Derived applications own their registries, permissions and domain models here. See the [framework guide](#framework) and [backend guide](../../README.md#-mcp-integration).
+`connection_status` checks the baseline `fullstacktemplate:connect` grant. Both `get_settings` and `update_settings` additionally require consent to `fullstacktemplate:settings`. Both accept zero arguments and return `{}` while the template defines no preference fields. An explicit update saves the connected user's settings record. Repeating it is safe. These tools share the account service with the [REST endpoint](../../README.md#account-settings-api).
 
 <a id="chatgpt"></a>
 
@@ -127,7 +127,7 @@ Replace `app.example.com`, the client ID, scopes, name, slug and artwork in the 
 ### Connection files
 
 - [`plugin.json`](chatgpt/plugin.json): starter listing metadata and presentation.
-- [`mcp.json`](chatgpt/mcp.json): predefined public OAuth client and connection scope.
+- [`mcp.json`](chatgpt/mcp.json): predefined public OAuth client and the connection and settings permissions requested during consent.
 - [`assets/logo.svg`](chatgpt/assets/logo.svg): FullStackTemplate's layered-code mark; derived applications should supply their own branding.
 
 The folder contains source metadata and artwork only. There are no local package
@@ -144,7 +144,7 @@ From `backend/`, run the ordinary suite and the enabled framework profile on an 
 
 ```sh
 DJANGO_MCP_ENABLED=0 uv run --locked python manage.py test
-DJANGO_MCP_ENABLED=1 DJANGO_MCP_BASE_URL=http://localhost:8000 uv run --locked python manage.py test apps.mcp.framework
+DJANGO_MCP_ENABLED=1 DJANGO_MCP_BASE_URL=http://localhost:8000 uv run --locked python manage.py test apps.mcp.framework apps.mcp.tools
 ```
 
 The framework tests cover discovery/initialization/sample calls, absent/invalid

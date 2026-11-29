@@ -75,6 +75,10 @@ Notifications retain a generic event type, title, message, optional actor, and
 optional frontend `target_path`. Future application apps can create them
 without depending on a template-owned domain model.
 
+### Account settings API
+
+Opening Settings reads `GET /api/settings/` with the signed-in user's JWT. The template has no product preferences, so the response is `{}`. Reading defaults leaves the database untouched. An explicit `PATCH /api/settings/` with `{}` creates or reuses that account's settings record. Unsupported fields and non-object payloads return HTTP 400.
+
 ## ✉️ Email
 
 Local development keeps Django's console backend. Resend API delivery uses the
@@ -112,7 +116,7 @@ Plain text, HTML, reply-to, cc and bcc use Anymail's maintained serialization.
 
 ## 🔌 MCP integration
 
-The optional MCP profile provides a sample `connection_status` tool. Applications built from the template supply their own tools and permissions. [MCP guide](apps/mcp/README.md)
+The optional MCP profile provides a connection check and scoped access to the connected user's account settings. [MCP guide](apps/mcp/README.md#application-tools)
 
 <a id="checks"></a>
 
