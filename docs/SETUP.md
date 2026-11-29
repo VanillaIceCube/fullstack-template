@@ -2,7 +2,7 @@
 
 ## 💻 Local development
 
-Start the Docker development profile and open `http://fullstacktemplate.localhost:3000`. The backend listens on port 8000. For a native checkout, follow the backend guide to install the locked Python environment and migrate the database, then start the frontend. [Local Docker](../deploy/README.md) · [Backend](../backend/README.md) · [Frontend](../frontend/README.md)
+Start the Docker development profile and open `http://fullstacktemplate.localhost:3000`. The backend listens on port 8000. For a native checkout, follow the backend guide to install the locked Python environment and migrate the database, then start the frontend. [Local Docker](../deploy/README.md#-local-development) · [Backend](../backend/README.md) · [Frontend](../frontend/README.md)
 
 ## 🧪 Verify locally
 
@@ -16,7 +16,7 @@ Follow this walkthrough when creating a repository from the template or restorin
 
 ### Give the application its own identity
 
-Set the new app's local hostname and environment names in its Docker configuration. Check the frontend API origin, Django hosts and CSRF origins together. For an app that exposes MCP, configure its public issuer, resource URL and client registration for that app. Keep example environment files safe to commit and put real values in the local ignored environment files. Start the app and exercise a browser-to-backend request before configuring GitHub. [Docker configuration](../deploy/README.md) · [Backend settings](../backend/README.md) · [MCP guide](../backend/apps/mcp/README.md)
+Set the new app's local hostname and environment names in its Docker configuration. Check the frontend API origin, Django hosts and CSRF origins together. For an app that exposes MCP, configure its public issuer, resource URL and client registration for that app. Keep example environment files safe to commit and put real values in the local ignored environment files. Start the app and exercise a browser-to-backend request before configuring GitHub. [Docker configuration](../deploy/README.md#-configuration-and-routing) · [Backend settings](../backend/README.md) · [MCP guide](../backend/apps/mcp/README.md)
 
 ### ⚙️ GitHub settings
 
@@ -31,7 +31,7 @@ Configure these settings on the new repository's default branch before activatin
 | General → Pull requests | Allow merge commits, squash merges and rebase merges. Merge commits use the standard merge title and PR title as the body. Squash merges use the commit or PR title and commit messages as the body. Leave automatic head-branch deletion, update-branch suggestions and web commit signoff off. |
 | General → Auto-merge | Enabled in the template. For a new app, turn this on after the default-branch policy emits its required check. [Branch protection](#-branch-protection) |
 | Access and integrations | The current template has one collaborator with admin access, zero repository webhooks, SSH deploy keys, custom autolinks or self-hosted runners. Configure the reviewer GitHub App installations separately. The production SSH credential authenticates to the app host. |
-| Releases | Release immutability is off. The application release workflow records container image digests and deploys through the protected production branch. [Production release guide](../deploy/production/README.md) |
+| Releases | Release immutability is off. The application release workflow records container image digests and deploys through the protected production branch. [Production release guide](../deploy/README.md#-production-releases) |
 
 #### Actions
 
@@ -103,7 +103,7 @@ If registering new Apps, set `OBI_WAN_REVIEWER_LOGIN`, `LINT_EASTWOOD_REVIEWER_L
 
 #### Production setup for an adopter
 
-The template has no active production target. A deploying app supplies its own domain, Compose services, readiness checks, SSH host fingerprint and deployment credentials. Preserve the reviewed Infrastructure revision in `deploy/production/app.json`. Infrastructure owns shared ingress and TLS. Each app owns its authorized promotion to `env-prod` and keeps deployment credentials out of Dependabot. [Production setup and host preparation](../deploy/production/README.md)
+The template has no active production target. A deploying app supplies its own domain, Compose services, readiness checks, SSH host fingerprint and deployment credentials. Preserve the reviewed Infrastructure revision in `deploy/production/app.json`. Infrastructure owns shared ingress and TLS. Each app owns its authorized promotion to `env-prod` and keeps deployment credentials out of Dependabot. [Production setup and host preparation](../deploy/README.md#host-preparation-and-activation)
 
 
 For a deploying app, set Actions variables `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PATH`, `DEPLOY_HOST_FINGERPRINT` and optionally `DEPLOY_PORT` (default 22). Store `DEPLOY_SSH_KEY` and `DJANGO_SECRET_KEY` as repository Actions secrets. Configure outbound email variables and `DJANGO_EMAIL_HOST_KEY` for the selected mail backend. The workflow uses its job token for GHCR. The source template has no active `env-prod` branch. Create production configuration only when onboarding a real release target. [Deployment workflow](../.github/workflows/ci-deploy.yml)
