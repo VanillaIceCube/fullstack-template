@@ -15,6 +15,7 @@ All notable changes to this project are documented in this file.
 
 - Summarize every applicable pull request check in `Required CI` and align the required check list with the other JudeVerse apps. [Branch protection](docs/SETUP.md#main-branch-required-checks)
 - Link the workflow guide to the shared CI contracts and manual alert instructions. Give the shared frontend dependency override a direct reference.
+- Use the repository’s `AGENT_HUB_PUBLISH_REVIEWS` setting to control native PR review publication.
 - Collect shared account API fields, session behavior and MCP registration in their component guides for both sister apps.
 - Combine local Docker, production releases, verification and recovery in the [deployment guide](deploy/README.md).
 
