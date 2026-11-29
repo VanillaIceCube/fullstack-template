@@ -6,17 +6,18 @@ FullStackTemplate supplies the React/Django foundation for Notoli and MacroMappe
 
 | Location | What belongs here |
 | --- | --- |
-| Repository root | `README.md` introduces the project, `AGENTS.md` defines contributor agreements, `ARCHITECTURE.md` maps file placement and `CHANGELOG.md` records changes for readers. Keep the license in `LICENSE.md` and Git rules in `.gitignore` and `.gitattributes`. Keep local databases, `.env` files, dependency installs, build output and caches out of source control. |
-| `.github/` | Put Dependabot ecosystem and directory configuration in `dependabot.yml`. Document repository settings, permissions and rollout ownership in `_README.md`. |
-| `.github/workflows/` | Add or update GitHub Actions YAML for triggers, permissions and calls to reusable workflows. `ci-orchestrator.yml` wires PR checks, `ci-auto-merge.yml` calls the Dependabot policy, and `alert-*.yml` routes security feeds. Document changes to checks in the workflow README. `ci-deploy.yml` is rendered from Infrastructure's release template. |
+| Repository root | `README.md` introduces the project, `AGENTS.md` defines contributor agreements and `CHANGELOG.md` records changes for readers. Keep the license in `LICENSE.md` and Git rules in `.gitignore` and `.gitattributes`. Keep local databases, `.env` files, dependency installs, build output and caches out of source control. |
+| `.github/` | Put Dependabot ecosystem and directory configuration in `dependabot.yml`. Document GitHub ownership and pipelines in the automation guide.. |
+| `.github/workflows/` | Add or update GitHub Actions YAML for triggers, permissions and calls to reusable workflows. `ci-orchestrator.yml` wires PR checks, `ci-auto-merge.yml` calls the Dependabot policy, and `alert-*.yml` routes security feeds. Document changes to checks in the GitHub automation guide. `ci-deploy.yml` is rendered from Infrastructure's release template. |
+| [docs/](./) | Keep repository-wide guides here. This guide covers file placement. [SETUP.md](SETUP.md) covers configuration and [TICKETS.md](TICKETS.md) covers issue tracking. |
 
 Use JavaScript for executable GitHub automation helpers. A shared CI gate or scanner belongs in Infrastructure. Reviewer and alert-triage logic belongs in AgentHub. Both repositories place reusable helpers in `.github/scripts/` and keep each action's JavaScript beside its `action.yml`.
 
-The template currently tracks workflow YAML, Dependabot configuration and guides under `.github/`. For a helper unique to this repository, add `.github/scripts/<name>.js` and wire its `.test.js` into CI. Keep workflow and action metadata in YAML, fixtures and configuration in their data formats, and instructions in Markdown. Workflow steps may invoke tools from their owning directories, as the generated deployment workflow does with Python in `deploy/production/`. [GitHub setup](.github/_README.md) · [Workflow guide](.github/workflows/README.md)
+The template currently tracks workflow YAML, Dependabot configuration and guides under `.github/`. For a helper unique to this repository, add `.github/scripts/<name>.js` and wire its `.test.js` into CI. Keep workflow and action metadata in YAML, fixtures and configuration in their data formats, and instructions in Markdown. Workflow steps may invoke tools from their owning directories, as the generated deployment workflow does with Python in `deploy/production/`. [GitHub setup](SETUP.md) · [Workflow guide](../.github/_README.md#pipelines)
 
 ## Frontend
 
-A login starts in `frontend/src/pages/authentication/Login.jsx`. The auth client posts to `/auth/login/`, Django validates the credentials and returns the JWT pair, and `sessionState.js` publishes the signed-in browser session. The HTTP client supplies its access token on protected requests. For example, Django filters notification results to the signed-in recipient. [Login page](frontend/src/pages/authentication/Login.jsx) · [Auth client](frontend/src/services/authentication/authApiClient.js) · [Notification view](backend/apps/notifications/views.py)
+A login starts in `frontend/src/pages/authentication/Login.jsx`. The auth client posts to `/auth/login/`, Django validates the credentials and returns the JWT pair, and `sessionState.js` publishes the signed-in browser session. The HTTP client supplies its access token on protected requests. For example, Django filters notification results to the signed-in recipient. [Login page](../frontend/src/pages/authentication/Login.jsx) · [Auth client](../frontend/src/services/authentication/authApiClient.js) · [Notification view](../backend/apps/notifications/views.py)
 
 | Location under `frontend/` | Where to put a change |
 | --- | --- |
@@ -37,11 +38,11 @@ A login starts in `frontend/src/pages/authentication/Login.jsx`. The auth client
 | `src/services/notifications/` | Calls to the notification endpoints. |
 | `src/test-helpers/` | Put utilities shared by suites here. `utils.jsx` renders with routing and the theme and has its own `utils.test.jsx`. Keep feature assertions with the feature. |
 
-In `frontend/src/`, organize `components/`, `pages/`, `hooks/` and `services/` one folder deep by purpose. Keep related modules and their tests together. Use lowercase folder names with hyphens between words. Use PascalCase `.jsx` for components and pages, `useName.js` for hooks, and `.js` for plain client or state logic. [Frontend guide](frontend/README.md)
+In `frontend/src/`, organize `components/`, `pages/`, `hooks/` and `services/` one folder deep by purpose. Keep related modules and their tests together. Use lowercase folder names with hyphens between words. Use PascalCase `.jsx` for components and pages, `useName.js` for hooks, and `.js` for plain client or state logic. [Frontend guide](../frontend/README.md)
 
-**Frontend test placement.** Add a sibling `Name.test.js` or `Name.test.jsx` for every new `frontend/src/` JavaScript or JSX source module by default. Match the basename and use `.jsx` when the test renders JSX. For a login change, extend the existing pair. [Login.jsx](frontend/src/pages/authentication/Login.jsx) · [Login.test.jsx](frontend/src/pages/authentication/Login.test.jsx)
+**Frontend test placement.** Add a sibling `Name.test.js` or `Name.test.jsx` for every new `frontend/src/` JavaScript or JSX source module by default. Match the basename and use `.jsx` when the test renders JSX. For a login change, extend the existing pair. [Login.jsx](../frontend/src/pages/authentication/Login.jsx) · [Login.test.jsx](../frontend/src/pages/authentication/Login.test.jsx)
 
-The one current exception is `src/theme.js`. The startup test mounts the real app and asserts rendered CSS variables, control styling and document fonts. That is where to test changes to those theme settings. The other source modules, including the entry point and rendering helper, have sibling tests. [Startup test](frontend/src/index.test.jsx) · [Rendering helper test](frontend/src/test-helpers/utils.test.jsx)
+The one current exception is `src/theme.js`. The startup test mounts the real app and asserts rendered CSS variables, control styling and document fonts. That is where to test changes to those theme settings. The other source modules, including the entry point and rendering helper, have sibling tests. [Startup test](../frontend/src/index.test.jsx) · [Rendering helper test](../frontend/src/test-helpers/utils.test.jsx)
 
 ## Backend
 
@@ -63,7 +64,7 @@ The one current exception is `src/theme.js`. The startup test mounts the real ap
 | `tools/` | `server.py` registers the sample `connection_status` tool. A derived app adds its own registry, domain calls, scopes and sensitive-action approval handler in its repository. The template leaves the handler unconfigured and MCP disabled by default. |
 | `chatgpt/` and `chatgpt/assets/` | `mcp.json` describes the example endpoint and OAuth client, `plugin.json` describes the listing, and `assets/` holds its referenced logo. Its local `.gitignore` excludes ZIP archives and account-specific `.app.json` files. |
 
-For example, a change to shared OAuth discovery belongs in the framework and its tests. A tool that reads a user's board belongs in Notoli. [Backend guide](backend/README.md) · [MCP guide](backend/apps/mcp/README.md)
+For example, a change to shared OAuth discovery belongs in the framework and its tests. A tool that reads a user's board belongs in Notoli. [Backend guide](../backend/README.md) · [MCP guide](../backend/apps/mcp/README.md)
 
 ## Deployment
 
@@ -74,4 +75,4 @@ For example, a change to shared OAuth discovery belongs in the framework and its
 | `deploy/tests/unit/` | Isolated release guards, such as readiness retry behavior and failure messages. The tracked tests are synchronized from Infrastructure's `deploy/tests/unit/`. |
 | `deploy/tests/integration/` | Release bundle contracts, host preflight, startup and disposable Docker/SQLite checks. The tracked tests are synchronized from Infrastructure's `deploy/tests/integration/`. |
 
-For an app-specific readiness probe, change `deploy/production/app.json`. To change how releases evaluate a probe, edit Infrastructure's `deploy/release.py` and its tests first. Update the approved `shared_source` pin and synchronize `release.py`, `build_bundle.py`, the shared tests and the rendered `.github/workflows/ci-deploy.yml`. The production guide documents the parity check. [Local deployment](deploy/README.md) · [Production release](deploy/production/README.md)
+For an app-specific readiness probe, change `deploy/production/app.json`. To change how releases evaluate a probe, edit Infrastructure's `deploy/release.py` and its tests first. Update the approved `shared_source` pin and synchronize `release.py`, `build_bundle.py`, the shared tests and the rendered `.github/workflows/ci-deploy.yml`. The production guide documents the parity check. [Local deployment](../deploy/README.md) · [Production release](../deploy/production/README.md)
