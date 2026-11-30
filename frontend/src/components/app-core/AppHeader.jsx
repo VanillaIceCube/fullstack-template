@@ -32,7 +32,7 @@ export default function AppHeader({ title, setDrawerOpen }) {
   return (
     <Box sx={{ flexGrow: 1 }}>
       <AppBar position="static">
-        <Toolbar>
+        <Toolbar sx={{ width: '100%', maxWidth: 'md', mx: 'auto' }}>
           <Typography variant="h6" component="div" noWrap sx={{ flexGrow: 1 }}>
             {title}
           </Typography>
@@ -107,7 +107,6 @@ export default function AppHeader({ title, setDrawerOpen }) {
           </Menu>
           <IconButton
             size="large"
-            edge="end"
             color="inherit"
             aria-label="menu"
             onClick={() => setDrawerOpen((current) => !current)}
