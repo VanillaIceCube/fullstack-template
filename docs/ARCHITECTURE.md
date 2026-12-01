@@ -30,7 +30,7 @@ A login starts in `frontend/src/pages/authentication/Login.jsx`. The auth client
 | `frontend/` root | `index.html` is the Vite entry document. Keep dependency declarations and scripts in `package.json` with `package-lock.json`, build and Vitest settings in `vite.config.mjs`, ESLint rules in `eslint.config.mjs`, and formatting in `.prettierrc.json` and `.prettierignore`. Browser build inputs are public. |
 | `docker/` | Frontend production and hot-swap Dockerfiles, each with its matching `.dockerignore`, use `frontend/` as the build context. `nginx.conf` serves the built UI, handles browser routes and proxies backend paths for this image. |
 | `public/` | Put assets served by URL here, such as the web manifest and browser icon referenced by `index.html`. Connector listing artwork has a separate home under `backend/apps/mcp/chatgpt/assets/`. |
-| `src/` | `index.jsx` mounts React, `App.jsx` composes routes, providers and the shell, `index.css` holds global CSS, and `theme.js` defines the Material UI theme. Put page-specific layout with the page or component. |
+| `src/` | `index.jsx` mounts React, `App.jsx` composes routes, providers and the shell, and `theme.js` defines Material UI styles and document defaults through `CssBaseline`. Put page-specific layout with the page or component. |
 | `src/components/app-core/` | Shared shell and controls, including the header, drawer, auth form, route guard, route content, navigation bridge, notification menu, [date picker](../frontend/src/components/app-core/Calendar.jsx), and [Settings dialog](../frontend/src/components/app-core/SettingsDialog.jsx). Keep route-level composition in `src/pages/`. |
 | `src/components/app/` | [AppSettings](../frontend/src/components/app/AppSettings.jsx) loads account preferences and supplies the dialog's content. Add product-specific settings here. |
 | `src/pages/authentication/` | Route-level login, registration, forgotten-password and reset screens. Register new route paths in `App.jsx`. |
@@ -44,13 +44,13 @@ A login starts in `frontend/src/pages/authentication/Login.jsx`. The auth client
 | `src/services/navigation/` | Imperative navigation from outside React through the router or native browser. |
 | `src/services/notifications/` | Calls to the notification endpoints. |
 | `src/services/settings/` | Authenticated account settings requests for the drawer dialog. |
-| `src/test-helpers/` | Put utilities shared by suites here. `utils.jsx` renders with routing and the theme and has its own `utils.test.jsx`. Keep feature assertions with the feature. |
+| `src/test-helpers/` | Shared utilities for rendering components with routing and the app theme. |
 
 In `frontend/src/`, organize `components/`, `pages/`, `hooks/` and `services/` one folder deep by purpose. Keep related modules and their tests together. Use lowercase folder names with hyphens between words. Use PascalCase `.jsx` for components and pages, `useName.js` for hooks, and `.js` for plain client or state logic. [Frontend guide](../frontend/README.md)
 
-**Frontend test placement.** Add a sibling `Name.test.js` or `Name.test.jsx` for every new `frontend/src/` JavaScript or JSX source module by default. Match the basename and use `.jsx` when the test renders JSX. For a login change, extend the existing pair. [Login.jsx](../frontend/src/pages/authentication/Login.jsx) · [Login.test.jsx](../frontend/src/pages/authentication/Login.test.jsx)
+Give every application `.js` or `.jsx` module under `frontend/src/` a sibling `Name.test.js` or `Name.test.jsx`, including entry points and domain modules. The startup and component suites cover `src/theme.js`. Exercise `src/test-helpers/` through its callers. Neither needs a dedicated test. Test stylesheet behavior through the component that imports it. [Startup test](../frontend/src/index.test.jsx)
 
-The one current exception is `src/theme.js`. The startup test mounts the real app and asserts rendered CSS variables, control styling and document fonts. That is where to test changes to those theme settings. The other source modules, including the entry point and rendering helper, have sibling tests. [Startup test](../frontend/src/index.test.jsx) · [Rendering helper test](../frontend/src/test-helpers/utils.test.jsx)
+Put shared styling and document defaults in the Material UI theme and `MuiCssBaseline`. For component-specific CSS, import a sibling `Name.module.css` with the component’s basename. Use Material UI props for small spacing adjustments.
 
 <a id="backend"></a>
 

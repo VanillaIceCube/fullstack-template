@@ -21,6 +21,7 @@ import { useNavigate } from 'react-router';
 import useNotifications from '../../hooks/notifications/useNotifications';
 import { useSessionGuard } from '../../hooks/authentication/useSession';
 import * as notificationApi from '../../services/notifications/notificationApiClient';
+import styles from './NotificationsMenu.module.css';
 
 export default function NotificationsMenu() {
   const navigate = useNavigate();
@@ -129,24 +130,10 @@ export default function NotificationsMenu() {
                     <ListItemButton
                       disabled={actionPending || pendingIds.has(notification.id)}
                       onClick={() => openNotification(notification)}
-                      sx={{
-                        alignItems: 'flex-start',
-                        bgcolor: notification.is_read ? 'transparent' : 'rgba(0, 0, 0, 0.06)',
-                      }}
+                      className={styles.row}
+                      data-unread={!notification.is_read || undefined}
                     >
-                      <ListItemText
-                        primary={notification.title}
-                        secondary={notification.message}
-                        slotProps={{
-                          primary: {
-                            sx: {
-                              color: 'var(--surface-text)',
-                              fontWeight: notification.is_read ? 500 : 'bold',
-                            },
-                          },
-                          secondary: { sx: { color: 'var(--surface-text)' } },
-                        }}
-                      />
+                      <ListItemText primary={notification.title} secondary={notification.message} />
                       <Tooltip title="Clear notification">
                         <IconButton
                           aria-label="Clear notification"
@@ -156,14 +143,7 @@ export default function NotificationsMenu() {
                             event.stopPropagation();
                             clearNotification(notification.id);
                           }}
-                          sx={{
-                            width: 40,
-                            height: 40,
-                            ml: 1,
-                            alignSelf: 'center',
-                            flexShrink: 0,
-                            color: 'var(--surface-text)',
-                          }}
+                          className={styles.clear}
                         >
                           <ClearIcon fontSize="small" />
                         </IconButton>

@@ -6,6 +6,7 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- Frontend component styles use colocated CSS modules that Vitest loads in jsdom. The theme owns document-wide styles, and application suites cover shared test helpers.
 - The shared Settings dialog provides a responsive layout for app-owned preferences. Add preference controls in `components/app/AppSettings.jsx`.
 
 ## 2026-11-30

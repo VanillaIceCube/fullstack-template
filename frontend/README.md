@@ -71,6 +71,8 @@ Consent, decision, listing and revocation require a JSON object on success. For 
 
 ## 🎨 Style guide
 
+Put shared styling and document defaults in the Material UI theme and `MuiCssBaseline`. For component-specific CSS, import a sibling `Name.module.css` with the component’s basename. Use Material UI props for small spacing adjustments. [Notification menu styles](src/components/app-core/NotificationsMenu.module.css)
+
 Use [Calendar](src/components/app-core/Calendar.jsx) for date-only fields. Pass a label, a `YYYY-MM-DD` string or `null` as the value, and an `onChange` handler. Required dates omit the Clear date action.
 
 Use the shared theme for page and surface colors, Material UI controls and keyboard focus. Keep sibling JSX sections in visual order so keyboard navigation follows the screen. [Theme](src/theme.js)
@@ -138,8 +140,8 @@ selector. Remove overrides once all parent ranges natively accept patched
 versions, regenerate the lockfile and repeat those checks.
 
 Keep Material UI and icons on compatible versions and regenerate the lockfile
-together. Prefer `sx` and `slotProps`; preserve accessible control labels. For
-jsdom CSS assertions, check computed transition/animation longhands; inspect
+together. Preserve accessible control labels. Vitest loads `.module.css` in jsdom.
+Check computed styles there and inspect
 responsive geometry in a browser. Follow the Node range in `package.json`,
 and verify clean installs, strict lint, formatting, tests and production builds.
 See [Docker dependency maintenance](../deploy/README.md#development-dependency-reproducibility).
