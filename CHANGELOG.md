@@ -8,6 +8,10 @@ All notable changes to this project are documented in this file.
 
 - Added a shared date picker to `components/app-core/` with themed month and year menus, keyboard navigation and date-only values.
 
+### Fixed
+
+- Clicking outside a calendar inside a dialog dismisses only the calendar.
+
 ## 2026-11-29
 
 ### Added
