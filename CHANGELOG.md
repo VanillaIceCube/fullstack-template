@@ -6,7 +6,7 @@ All notable changes to this project are documented in this file.
 
 ### Added
 
-- Added a shared date picker to `components/app-core/` with themed month and year menus, keyboard navigation and date-only values.
+- Added the shared `Calendar` component to `components/app-core/` with themed month and year menus, keyboard navigation and date-only values.
 
 ### Fixed
 
