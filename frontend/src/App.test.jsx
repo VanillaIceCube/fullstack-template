@@ -16,10 +16,11 @@ describe('App', () => {
 
   test('shows the protected application shell to signed-in users', async () => {
     sessionStorage.setItem('accessToken', 'token');
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json([])));
     render(<App />);
 
     expect(await screen.findByText('Full Stack Template')).toBeInTheDocument();
-    expect(await screen.findByText(/Lorem ipsum dolor sit amet/)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
     expect(screen.getByLabelText('notifications')).toBeInTheDocument();
     expect(screen.getByLabelText('user profile')).toBeInTheDocument();
     expect(screen.getByLabelText('menu')).toBeInTheDocument();

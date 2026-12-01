@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## 2026-12-01
+
+### Changed
+
+- The signed-in home page has a visible level-one heading.
+
 ## 2026-11-29
 
 ### Added
