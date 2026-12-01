@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## 2026-12-01
+
+### Changed
+
+- The shared Settings dialog provides a responsive layout for app-owned preferences. Add preference controls in `components/app/AppSettings.jsx`.
+
 ## 2026-11-30
 
 ### Added

@@ -1,89 +1,87 @@
-import CloseIcon from '@mui/icons-material/Close';
-import { useEffect, useState } from 'react';
-import { getSettings } from '../../services/settings/settingsApiClient';
-import {
-  Box,
-  Button,
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  Divider,
-  IconButton,
-  Typography,
-} from '@mui/material';
+import { useId, useLayoutEffect, useRef } from 'react';
+import { Dialog, DialogContent, DialogTitle, IconButton } from '@mui/material';
+import ArrowBackRounded from '@mui/icons-material/ArrowBackRounded';
+import Close from '@mui/icons-material/Close';
+import TuneRounded from '@mui/icons-material/TuneRounded';
+import styles from './SettingsDialog.module.css';
 
-function SettingsContent() {
-  const [status, setStatus] = useState('loading');
-
-  useEffect(() => {
-    if (status !== 'loading') return;
-    const controller = new AbortController();
-    getSettings(controller.signal).then(
-      () => {
-        if (!controller.signal.aborted) setStatus('ready');
-      },
-      () => {
-        if (!controller.signal.aborted) setStatus('error');
-      },
-    );
-    return () => controller.abort();
-  }, [status]);
-
-  if (status === 'error') {
-    return (
-      <>
-        <Typography role="alert" variant="body2">
-          Could not load settings.
-        </Typography>
-        <Button onClick={() => setStatus('loading')}>Retry</Button>
-      </>
-    );
-  }
-  return (
-    <Typography role="status" variant="body2">
-      {status === 'loading' ? 'Loading settings…' : 'No settings available yet.'}
-    </Typography>
-  );
+// Measure the content separately from the frame whose height animates.
+function observeContent(content) {
+  if (!content || typeof ResizeObserver === 'undefined') return;
+  const frame = content.parentElement;
+  const updateHeight = () => {
+    frame.style.height = `${content.getBoundingClientRect().height}px`;
+  };
+  updateHeight();
+  const observer = new ResizeObserver(updateHeight);
+  observer.observe(content);
+  return () => observer.disconnect();
 }
 
-export default function SettingsDialog({ open, onClose }) {
+export default function SettingsDialog({
+  open,
+  title = 'Settings',
+  onClose,
+  onBack,
+  returnFocusRef,
+  onTransitionExited,
+  children,
+}) {
+  const titleId = useId();
+  const backButtonRef = useRef(null);
+  const scrollRef = useRef(null);
+  const isSubpage = Boolean(onBack);
+  const previousSubpageRef = useRef(isSubpage);
+
+  useLayoutEffect(() => {
+    if (open && previousSubpageRef.current !== isSubpage) {
+      if (scrollRef.current) scrollRef.current.scrollTop = 0;
+      const target = isSubpage ? backButtonRef.current : returnFocusRef?.current;
+      target?.focus({ preventScroll: true });
+    }
+    previousSubpageRef.current = isSubpage;
+  }, [open, isSubpage, returnFocusRef]);
+
   return (
     <Dialog
       open={open}
-      onClose={onClose}
-      fullWidth
-      maxWidth="xs"
-      aria-labelledby="settings-title"
-      slotProps={{
-        paper: {
-          sx: {
-            m: 2,
-            width: 'calc(100% - 32px)',
-            border: '2.5px solid var(--page-background)',
-            borderRadius: 2,
-            color: 'var(--surface-text)',
-          },
-        },
-      }}
+      onClose={onBack ?? onClose}
+      onTransitionExited={onTransitionExited}
+      maxWidth={false}
+      aria-labelledby={titleId}
+      slotProps={{ paper: { className: styles.paper } }}
     >
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          px: 2.5,
-          py: 1.5,
-        }}
-      >
-        <DialogTitle id="settings-title" sx={{ p: 0, fontSize: 24, fontWeight: 'bold' }}>
-          Settings
+      <header className={styles.header}>
+        {isSubpage ? (
+          <IconButton
+            ref={backButtonRef}
+            className={styles.headerButton}
+            aria-label="Back to Settings"
+            onClick={onBack}
+          >
+            <ArrowBackRounded fontSize="small" />
+          </IconButton>
+        ) : (
+          <span className={styles.titleIcon} aria-hidden="true">
+            <TuneRounded fontSize="small" />
+          </span>
+        )}
+        <DialogTitle id={titleId} className={styles.title}>
+          {title}
         </DialogTitle>
-        <IconButton aria-label="Close settings" onClick={onClose} color="inherit">
-          <CloseIcon />
-        </IconButton>
-      </Box>
-      <Divider sx={{ mx: 2.5, borderBottomWidth: 2, borderColor: 'var(--surface-text)' }} />
-      <DialogContent sx={{ px: 2.5, py: 2 }}>{open && <SettingsContent />}</DialogContent>
+        {!isSubpage && (
+          <IconButton className={styles.headerButton} aria-label="Close settings" onClick={onClose}>
+            <Close fontSize="small" />
+          </IconButton>
+        )}
+      </header>
+      <div ref={scrollRef} className={styles.scroll}>
+        <div className={styles.frame}>
+          <DialogContent ref={observeContent} className={styles.content}>
+            {children}
+          </DialogContent>
+        </div>
+      </div>
     </Dialog>
   );
 }
