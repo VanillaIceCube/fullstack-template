@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## 2026-11-30
+
+### Added
+
+- Added a shared date picker to `components/app-core/` with themed month and year menus, keyboard navigation and date-only values.
+
 ## 2026-11-29
 
 ### Added

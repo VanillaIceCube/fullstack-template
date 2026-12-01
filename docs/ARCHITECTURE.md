@@ -31,7 +31,7 @@ A login starts in `frontend/src/pages/authentication/Login.jsx`. The auth client
 | `docker/` | Frontend production and hot-swap Dockerfiles, each with its matching `.dockerignore`, use `frontend/` as the build context. `nginx.conf` serves the built UI, handles browser routes and proxies backend paths for this image. |
 | `public/` | Put assets served by URL here, such as the web manifest and browser icon referenced by `index.html`. Connector listing artwork has a separate home under `backend/apps/mcp/chatgpt/assets/`. |
 | `src/` | `index.jsx` mounts React, `App.jsx` composes routes, providers and the shell, `index.css` holds global CSS, and `theme.js` defines the Material UI theme. Put page-specific layout with the page or component. |
-| `src/components/app-core/` | Shared shell and controls, including the header, drawer, auth form, route guard, route content, navigation bridge and notification menu. Keep route-level composition in `src/pages/`. |
+| `src/components/app-core/` | Shared shell and controls, including the header, drawer, auth form, route guard, route content, navigation bridge, notification menu and [date picker](../frontend/src/components/app-core/AppDatePicker.jsx). Keep route-level composition in `src/pages/`. |
 | `src/pages/authentication/` | Route-level login, registration, forgotten-password and reset screens. Register new route paths in `App.jsx`. |
 | `src/pages/connections/` | Connected Apps and OAuth consent screens. The optional action review uses the same Connections page. |
 | `src/pages/home/` | The template's signed-in landing page. |

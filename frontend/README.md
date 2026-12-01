@@ -70,6 +70,8 @@ Consent, decision, listing and revocation require a JSON object on success. For 
 
 ## 🎨 Style guide
 
+Use [AppDatePicker](src/components/app-core/AppDatePicker.jsx) for date-only fields. Pass a label, a `YYYY-MM-DD` string or `null` as the value, and an `onChange` handler. Required dates omit the Clear date action.
+
 Use the shared theme for page and surface colors, Material UI controls and keyboard focus. Keep sibling JSX sections in visual order so keyboard navigation follows the screen. [Theme](src/theme.js)
 
 ### Foundations
