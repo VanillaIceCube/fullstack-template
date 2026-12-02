@@ -6,6 +6,7 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- Frontend tests check unread notification styling through the rendered menu.
 - The signed-in home page has a visible level-one heading.
 
 ## 2026-11-29

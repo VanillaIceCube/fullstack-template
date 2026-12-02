@@ -63,7 +63,7 @@ describe('NotificationsMenu', () => {
     await waitFor(() => expect(fetchNotifications).toHaveBeenCalled());
     await user.click(screen.getByLabelText('notifications'));
 
-    expect(screen.getByText('Template ready')).toBeInTheDocument();
+    expect(getComputedStyle(screen.getByText('Template ready')).fontWeight).toBe('700');
     expect(screen.getByText('Your shell is ready.')).toBeInTheDocument();
     await user.click(screen.getByText('Mark all read'));
     expect(markAllNotificationsRead).toHaveBeenCalledWith();
