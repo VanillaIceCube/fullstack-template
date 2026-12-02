@@ -13,6 +13,8 @@ All notable changes to this project are documented in this file.
 - Each notification has a separate action to mark it as read. Once read, its trash button deletes it from the panel.
 - Frontend component styles use colocated CSS modules that Vitest loads in jsdom. The theme owns document-wide styles, and application suites cover shared test helpers.
 - The shared Settings dialog provides a responsive layout for app-owned preferences. Add preference controls in `components/app/AppSettings.jsx`.
+- Frontend tests check unread notification styling through the rendered menu.
+- The signed-in home page has a visible level-one heading.
 
 ## 2026-11-30
 
@@ -34,6 +36,7 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- Align the header title and menu controls with the sides of the home page card.
 - Show account Settings in the navigation drawer only while signed in.
 
 ## 2026-11-28

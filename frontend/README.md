@@ -144,9 +144,7 @@ selector. Remove overrides once all parent ranges natively accept patched
 versions, regenerate the lockfile and repeat those checks.
 
 Keep Material UI and icons on compatible versions and regenerate the lockfile
-together. Preserve accessible control labels. Vitest loads `.module.css` in jsdom.
-Check computed styles there and inspect
-responsive geometry in a browser. Follow the Node range in `package.json`,
+together. Prefer `sx` and `slotProps`; preserve accessible control labels. Vitest loads sibling `.module.css` files in jsdom. Assert computed styles in the component suite and verify responsive geometry in a browser. Follow the Node range in `package.json`,
 and verify clean installs, strict lint, formatting, tests and production builds.
 See [Docker dependency maintenance](../deploy/README.md#development-dependency-reproducibility).
 

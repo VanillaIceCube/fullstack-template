@@ -44,7 +44,7 @@ A login starts in `frontend/src/pages/authentication/Login.jsx`. The auth client
 | `src/services/navigation/` | Imperative navigation from outside React through the router or native browser. |
 | `src/services/notifications/` | Calls to the notification endpoints. |
 | `src/services/settings/` | Authenticated account settings requests for the drawer dialog. |
-| `src/test-helpers/` | Shared utilities for rendering components with routing and the app theme. |
+| `src/test-helpers/` | Put utilities shared by suites here. `utils.jsx` renders with routing and the theme. Keep feature assertions with the feature. |
 
 In `frontend/src/`, organize `components/`, `pages/`, `hooks/` and `services/` one folder deep by purpose. Keep related modules and their tests together. Use lowercase folder names with hyphens between words. Use PascalCase `.jsx` for components and pages, `useName.js` for hooks, and `.js` for plain client or state logic. [Frontend guide](../frontend/README.md)
 

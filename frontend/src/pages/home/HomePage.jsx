@@ -11,6 +11,9 @@ export default function HomePage() {
           border: '2.5px solid var(--page-background)',
         }}
       >
+        <Typography component="h1" variant="h4" gutterBottom>
+          Home
+        </Typography>
         <Typography sx={{ color: 'var(--surface-text)' }}>
           Lorem ipsum dolor sit amet, consectetur adipiscing elit. This protected page is ready for
           your application.
