@@ -43,13 +43,11 @@ A login starts in `frontend/src/pages/authentication/Login.jsx`. The auth client
 | `src/services/navigation/` | Imperative navigation from outside React through the router or native browser. |
 | `src/services/notifications/` | Calls to the notification endpoints. |
 | `src/services/settings/` | Authenticated account settings requests for the drawer dialog. |
-| `src/test-helpers/` | Put utilities shared by suites here. `utils.jsx` renders with routing and the theme and has its own `utils.test.jsx`. Keep feature assertions with the feature. |
+| `src/test-helpers/` | Put utilities shared by suites here. `utils.jsx` renders with routing and the theme. Keep feature assertions with the feature. |
 
 In `frontend/src/`, organize `components/`, `pages/`, `hooks/` and `services/` one folder deep by purpose. Keep related modules and their tests together. Use lowercase folder names with hyphens between words. Use PascalCase `.jsx` for components and pages, `useName.js` for hooks, and `.js` for plain client or state logic. [Frontend guide](../frontend/README.md)
 
-**Frontend test placement.** Add a sibling `Name.test.js` or `Name.test.jsx` for every new `frontend/src/` JavaScript or JSX source module by default. Match the basename and use `.jsx` when the test renders JSX. For a login change, extend the existing pair. [Login.jsx](../frontend/src/pages/authentication/Login.jsx) · [Login.test.jsx](../frontend/src/pages/authentication/Login.test.jsx)
-
-The one current exception is `src/theme.js`. The startup test mounts the real app and asserts rendered CSS variables, control styling and document fonts. That is where to test changes to those theme settings. The other source modules, including the entry point and rendering helper, have sibling tests. [Startup test](../frontend/src/index.test.jsx) · [Rendering helper test](../frontend/src/test-helpers/utils.test.jsx)
+Give every application `.js` or `.jsx` module under `frontend/src/` a sibling `Name.test.js` or `Name.test.jsx`, including entry points and domain modules. The startup and component suites cover `src/theme.js`. Exercise `src/test-helpers/` through its callers. Neither needs a dedicated test. Test stylesheet behavior through the component that imports it. [Startup test](../frontend/src/index.test.jsx)
 
 <a id="backend"></a>
 
