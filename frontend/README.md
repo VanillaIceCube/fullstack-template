@@ -9,6 +9,7 @@ Start with the entry points below. The architecture guide covers folder ownershi
 | To change | Start here |
 | --- | --- |
 | Routes and layout | [App](src/App.jsx) |
+| Account settings | [Shared dialog](src/components/app-core/SettingsDialog.jsx), [template preferences](src/components/app/AppSettings.jsx) |
 | Header and notifications | [AppHeader](src/components/app-core/AppHeader.jsx), [NotificationsMenu](src/components/app-core/NotificationsMenu.jsx) |
 | Sign-in, registration, and password reset | [AuthForm](src/components/app-core/AuthForm.jsx) and [route pages](src/pages/authentication/) |
 | Shared colors, typography, and component styles | [Theme](src/theme.js) |
@@ -70,6 +71,10 @@ Consent, decision, listing and revocation require a JSON object on success. For 
 
 ## 🎨 Style guide
 
+Put shared styling and document defaults in the Material UI theme and `MuiCssBaseline`. For component-specific CSS, import a sibling `Name.module.css` with the component’s basename. Use Material UI props for small spacing adjustments. [Notification menu styles](src/components/app-core/NotificationsMenu.module.css)
+
+Use [Calendar](src/components/app-core/Calendar.jsx) for date-only fields. Pass a label, a `YYYY-MM-DD` string or `null` as the value, and an `onChange` handler. Required dates omit the Clear date action.
+
 Use the shared theme for page and surface colors, Material UI controls and keyboard focus. Keep sibling JSX sections in visual order so keyboard navigation follows the screen. [Theme](src/theme.js)
 
 ### Foundations
@@ -112,6 +117,10 @@ npm run lint:strict
 npm run format:check
 npm run build
 ```
+
+The phone dismissal regression lives in `Calendar.test.jsx` and runs with `npm test`.
+To run the same case in touch-enabled Chromium, install it once with
+`npx playwright install chromium` and run `npm run test:browser`.
 
 ## 🛠️ Maintenance
 

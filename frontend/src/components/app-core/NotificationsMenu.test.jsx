@@ -44,6 +44,39 @@ describe('NotificationsMenu', () => {
     );
   });
 
+  test('marks one notification as read in place before offering to delete it', async () => {
+    sessionStorage.setItem('accessToken', 'access');
+    const user = userEvent.setup();
+    const notice = {
+      id: 7,
+      title: 'Print proofs',
+      message: 'Print proofs',
+      is_read: false,
+      target_path: '/proofs',
+    };
+    fetchNotifications.mockResolvedValue(response([notice]));
+    markNotificationRead
+      .mockResolvedValueOnce({ ok: false })
+      .mockResolvedValueOnce(response({ ...notice, is_read: true }));
+    renderWithProviders(<NotificationsMenu />);
+    const bell = screen.getByLabelText('notifications');
+    expect(bell).toHaveAttribute('aria-expanded', 'false');
+    await user.click(bell);
+
+    const mark = await screen.findByRole('button', { name: 'Mark as read: Print proofs' });
+    expect(bell).toHaveAttribute('aria-expanded', 'true');
+    await user.click(mark);
+    expect(await screen.findByText('Could not update that notification.')).toBeVisible();
+    expect(screen.queryByRole('button', { name: /^Delete notification:/ })).not.toBeInTheDocument();
+    await user.click(mark);
+    const trash = await screen.findByRole('button', { name: 'Delete notification: Print proofs' });
+    expect(markNotificationRead).toHaveBeenCalledWith(7);
+    expect(clearNotification).not.toHaveBeenCalled();
+    await user.click(trash);
+    expect(clearNotification).toHaveBeenCalledWith(7);
+    expect(await screen.findByText('No notifications yet.')).toBeVisible();
+  });
+
   test('renders generic notifications without workspace context', async () => {
     const user = userEvent.setup();
     sessionStorage.setItem('accessToken', 'access');
@@ -103,7 +136,7 @@ describe('NotificationsMenu', () => {
           id: 1,
           title: 'Notification 1',
           message: 'Message 1',
-          is_read: false,
+          is_read: true,
         },
       ]),
     );
@@ -114,11 +147,11 @@ describe('NotificationsMenu', () => {
     await user.click(screen.getByLabelText('notifications'));
     expect(await screen.findByText('Notification 1')).toBeInTheDocument();
 
-    await user.click(screen.getByLabelText('Clear notification'));
+    await user.click(screen.getByRole('button', { name: /^Delete notification:/ }));
     expect(await screen.findByText('Could not clear that notification.')).toBeInTheDocument();
 
     clearNotification.mockResolvedValueOnce(response({ deleted: 1 }, true));
-    await user.click(screen.getByLabelText('Clear notification'));
+    await user.click(screen.getByRole('button', { name: /^Delete notification:/ }));
     await waitFor(() => expect(screen.queryByText('Notification 1')).not.toBeInTheDocument());
   });
 
@@ -175,7 +208,7 @@ describe('NotificationsMenu', () => {
     renderWithProviders(<NotificationsMenu />);
     await user.click(screen.getByLabelText('notifications'));
     await user.click(await screen.findByText('Slow notification'));
-    expect(screen.getByLabelText('Clear notification')).toBeDisabled();
+    expect(screen.getByRole('button', { name: /^Mark as read:/ })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Mark all read' })).toBeDisabled();
     resolveJson({ ...notification, is_read: true });
     await waitFor(() => expect(screen.getByRole('button', { name: 'Clear all' })).toBeEnabled());
@@ -249,7 +282,7 @@ describe('NotificationsMenu response and navigation', () => {
       expect(
         screen.queryByRole('heading', { name: 'Notification destination' }),
       ).not.toBeInTheDocument();
-      expect(screen.getByLabelText('Clear notification')).toBeEnabled();
+      expect(screen.getByRole('button', { name: /^Mark as read:/ })).toBeEnabled();
       await user.click(screen.getByText(notification.message));
       expect(
         await screen.findByRole('heading', { name: 'Notification destination' }),

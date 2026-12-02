@@ -15,6 +15,7 @@ describe('App', () => {
   });
 
   test('shows the protected application shell to signed-in users', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json([])));
     sessionStorage.setItem('accessToken', 'token');
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json([])));
     render(<App />);

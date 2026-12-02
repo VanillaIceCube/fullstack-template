@@ -4,10 +4,27 @@ All notable changes to this project are documented in this file.
 
 ## 2026-12-01
 
+### Added
+
+- A phone browser test checks that tapping outside the Calendar keeps the editor open and preserves its date.
+
 ### Changed
 
+- Each notification has a separate action to mark it as read. Once read, its trash button deletes it from the panel.
+- Frontend component styles use colocated CSS modules that Vitest loads in jsdom. The theme owns document-wide styles, and application suites cover shared test helpers.
+- The shared Settings dialog provides a responsive layout for app-owned preferences. Add preference controls in `components/app/AppSettings.jsx`.
 - Frontend tests check unread notification styling through the rendered menu.
 - The signed-in home page has a visible level-one heading.
+
+## 2026-11-30
+
+### Added
+
+- Added the shared `Calendar` component to `components/app-core/` with themed month and year menus, keyboard navigation and date-only values.
+
+### Fixed
+
+- Clicking outside a calendar inside a dialog dismisses only the calendar.
 
 ## 2026-11-29
 
