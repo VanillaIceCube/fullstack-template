@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## 2026-12-02
+
+### Added
+
+- The README shows the shared account, settings, and calendar components in a three-app demo and expandable screenshots.
+
 ## 2026-12-01
 
 ### Added
