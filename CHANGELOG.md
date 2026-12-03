@@ -8,6 +8,10 @@ All notable changes to this project are documented in this file.
 
 - The README shows the shared account, settings, and calendar components in a three-app demo and expandable screenshots.
 
+### Fixed
+
+- Updated the frontend lint tools’ locked minimatch dependency to 11.0.10 to address the open pattern-matching advisories.
+
 ## 2026-12-01
 
 ### Added
