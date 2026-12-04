@@ -6,11 +6,18 @@ All notable changes to this project are documented in this file.
 
 ### Added
 
+- The showcase adds account-access and email previews, a sample settings dialog, loading and recovery states, and a self-addressed notification that opens Calendar.
+- Services in the sidebar opens a dedicated MCP connections page. It shows a read-only example when MCP is disabled and the account’s authorized apps when enabled.
+- The sidebar groups Calendar and Status messages under Components. Each page demonstrates the shared control.
 - The README shows the shared account, settings, and calendar components in a three-app demo and expandable screenshots.
 
 ### Fixed
 
 - Updated the frontend lint tools’ locked minimatch dependency to 11.0.10 to address the open pattern-matching advisories.
+
+### Changed
+
+- Full Stack Template has a cobalt Blueprint identity across authentication, the signed-in shell, connector screens and app icons. Home pairs a Blueprint stack illustration with a shortcut to the component examples.
 
 ## 2026-12-01
 
