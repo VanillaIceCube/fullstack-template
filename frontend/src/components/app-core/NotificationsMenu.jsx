@@ -1,6 +1,6 @@
 import MarkEmailReadOutlined from '@mui/icons-material/MarkEmailReadOutlined';
 import DeleteOutlined from '@mui/icons-material/DeleteOutlined';
-import NotificationsIcon from '@mui/icons-material/Notifications';
+import NotificationsIcon from '@mui/icons-material/NotificationsOutlined';
 import {
   Badge,
   Box,
@@ -17,14 +17,14 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import useNotifications from '../../hooks/notifications/useNotifications';
 import { useSessionGuard } from '../../hooks/authentication/useSession';
 import * as notificationApi from '../../services/notifications/notificationApiClient';
 import styles from './NotificationsMenu.module.css';
 
-export default function NotificationsMenu() {
+export default function NotificationsMenu({ revision = 0 }) {
   const navigate = useNavigate();
   const isCurrentSession = useSessionGuard();
   const panelId = useId();
@@ -42,6 +42,13 @@ export default function NotificationsMenu() {
     markAllRead,
     clearAll,
   } = useNotifications(notificationApi);
+
+  const lastRevisionRef = useRef(revision);
+  useEffect(() => {
+    if (lastRevisionRef.current === revision || actionPending || pendingIds.size > 0) return;
+    lastRevisionRef.current = revision;
+    loadNotifications();
+  }, [revision, actionPending, pendingIds, loadNotifications]);
 
   async function openNotification(notification) {
     if (!(await markRead(notification)) || !isCurrentSession() || !notification.target_path) return;
@@ -138,7 +145,15 @@ export default function NotificationsMenu() {
                       className={styles.row}
                       data-unread={!notification.is_read || undefined}
                     >
-                      <ListItemText primary={notification.title} secondary={notification.message} />
+                      <ListItemText
+                        primary={notification.title}
+                        secondary={
+                          <>
+                            {!notification.is_read && <strong>Unread · </strong>}
+                            <span>{notification.message}</span>
+                          </>
+                        }
+                      />
                     </ListItemButton>
                     <Tooltip title={notification.is_read ? 'Delete notification' : 'Mark as read'}>
                       <IconButton

@@ -145,6 +145,15 @@ test('failed approval displays the server error without following a callback', a
   expect(connections.followOAuthCallback).not.toHaveBeenCalled();
 });
 
+test('shows a read-only service preview without requesting live connections when MCP is off', async () => {
+  vi.stubEnv('VITE_MCP_ENABLED', '0');
+  renderFlow('/connections');
+  expect(await screen.findByRole('heading', { name: 'MCP connections' })).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'Connection preview' })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Revoke Example MCP client' })).toBeDisabled();
+  expect(connections.loadConnections).not.toHaveBeenCalled();
+});
+
 test('Connected Apps lists and revokes an application', async () => {
   renderFlow('/connections');
   await userEvent.click(await screen.findByRole('button', { name: 'Revoke ChatGPT' }));

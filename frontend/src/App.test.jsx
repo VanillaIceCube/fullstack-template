@@ -21,7 +21,9 @@ describe('App', () => {
     render(<App />);
 
     expect(await screen.findByText('Full Stack Template')).toBeInTheDocument();
-    expect(await screen.findByRole('heading', { level: 1, name: 'Home' })).toBeVisible();
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Welcome to Full Stack Template!' }),
+    ).toBeVisible();
     expect(screen.getByLabelText('notifications')).toBeInTheDocument();
     expect(screen.getByLabelText('user profile')).toBeInTheDocument();
     expect(screen.getByLabelText('menu')).toBeInTheDocument();

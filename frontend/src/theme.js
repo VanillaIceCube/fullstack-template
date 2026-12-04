@@ -1,95 +1,85 @@
 import { createTheme } from '@mui/material/styles';
 
-// The theme owns these colors; CssBaseline exposes the existing variables for
-// component-specific styles and the remaining document CSS.
-const white = '#ffffff';
-const themeTokens = {
-  pageBackground: '#1a1a1a',
-  surfaceBackground: '#f5e79e',
-  surfaceText: '#555555',
-  pageText: white,
+const colors = {
+  canvas: '#f1f5f9',
+  surface: '#ffffff',
+  ink: '#142338',
+  secondary: '#475569',
+  rule: '#cbd5e1',
+  control: '#64748b',
+  action: '#1849c6',
+  hover: '#123a9f',
 };
-const documentFont =
-  '-apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif';
+const overlay = {
+  border: '1px solid ' + colors.rule,
+  borderRadius: 10,
+  boxShadow: '0 8px 32px rgb(20 35 56 / 14%)',
+};
 
-const overlayPaper = ({ theme }) => ({
-  color: themeTokens.surfaceText,
-  border: `2.5px solid ${themeTokens.pageBackground}`,
-  borderRadius: 6,
-  boxShadow: theme.shadows[3],
-});
-
-const appTheme = createTheme({
-  // Controls sit on pale surfaces. A dark document does not require dark inputs.
+export default createTheme({
   palette: {
-    mode: 'light',
-    primary: { main: themeTokens.surfaceText, contrastText: white },
-    background: { default: themeTokens.pageBackground, paper: themeTokens.surfaceBackground },
+    primary: { main: colors.action, dark: colors.hover, contrastText: colors.surface },
+    text: { primary: colors.ink, secondary: colors.secondary },
+    background: { default: colors.canvas, paper: colors.surface },
+    divider: colors.rule,
+    error: { main: '#b42318' },
+    success: { main: '#166534' },
   },
+  typography: {
+    fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+    h4: {
+      fontSize: 'clamp(1.625rem, 3vw, 2rem)',
+      lineHeight: 1.2,
+      letterSpacing: '-0.035em',
+      fontWeight: 700,
+    },
+    button: { textTransform: 'none', fontWeight: 600 },
+  },
+  shape: { borderRadius: 6 },
   components: {
     MuiCssBaseline: {
       styleOverrides: {
         ':root': {
-          '--page-background': themeTokens.pageBackground,
-          '--surface-background': themeTokens.surfaceBackground,
-          '--surface-text': themeTokens.surfaceText,
-          '--page-text': themeTokens.pageText,
+          '--page-background': colors.canvas,
+          '--page-text': colors.ink,
+          '--surface-background': colors.surface,
+          '--surface-text': colors.ink,
+          '--secondary-text': colors.secondary,
+          '--divider': colors.rule,
+          '--action': colors.action,
         },
-        // Preserve the existing page dimensions and system document typography;
-        // individual MUI controls retain their standard Roboto typography.
-        html: { boxSizing: 'content-box' },
-        body: {
-          fontFamily: documentFont,
-          lineHeight: 'normal',
-          letterSpacing: 'normal',
-          color: themeTokens.pageText,
+        ':focus-visible, .MuiButtonBase-root.Mui-focusVisible': {
+          outline: '2px solid ' + colors.action,
+          outlineOffset: 2,
+          boxShadow: '0 0 0 2px ' + colors.surface,
         },
       },
+    },
+    MuiButton: {
+      defaultProps: { disableElevation: true },
+      styleOverrides: { root: { minHeight: 44 } },
     },
     MuiAppBar: {
       styleOverrides: {
         root: {
-          backgroundColor: themeTokens.pageBackground,
-          color: themeTokens.surfaceBackground,
+          backgroundColor: colors.surface,
+          color: colors.ink,
           boxShadow: 'none',
+          borderBottom: '1px solid ' + colors.rule,
         },
       },
     },
-    MuiDrawer: {
-      styleOverrides: { paper: { color: themeTokens.surfaceText } },
-    },
-    MuiPopover: {
-      styleOverrides: { paper: overlayPaper },
-    },
-    MuiMenu: {
-      styleOverrides: { paper: overlayPaper },
-    },
+    MuiPopover: { styleOverrides: { paper: overlay } },
+    MuiMenu: { styleOverrides: { paper: overlay } },
     MuiTextField: {
       styleOverrides: {
         root: {
-          variants: [{ props: { variant: 'outlined' }, style: { backgroundColor: white } }],
+          variants: [
+            { props: { variant: 'outlined' }, style: { backgroundColor: colors.surface } },
+          ],
         },
       },
     },
-    MuiInputLabel: {
-      styleOverrides: { root: { '&.Mui-focused': { color: themeTokens.surfaceText } } },
-    },
-    MuiOutlinedInput: {
-      styleOverrides: {
-        root: {
-          '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-            borderColor: themeTokens.surfaceText,
-          },
-        },
-      },
-    },
-    MuiInput: {
-      styleOverrides: { underline: { '&:after': { borderBottomColor: themeTokens.surfaceText } } },
-    },
-    MuiFilledInput: {
-      styleOverrides: { underline: { '&:after': { borderBottomColor: themeTokens.surfaceText } } },
-    },
+    MuiOutlinedInput: { styleOverrides: { notchedOutline: { borderColor: colors.control } } },
   },
 });
-
-export default appTheme;

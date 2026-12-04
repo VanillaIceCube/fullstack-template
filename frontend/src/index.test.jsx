@@ -85,10 +85,10 @@ describe('application startup', () => {
     expect(getComputedStyle(focusedLabel).color).toBe(
       getComputedStyle(app.getByRole('button', { name: 'Login' })).backgroundColor,
     );
-    // The shared baseline must preserve page sizing and the distinct document/control fonts.
-    expect(getComputedStyle(document.body).boxSizing).toBe('content-box');
+    // Page layout and form controls share the Blueprint baseline.
+    expect(getComputedStyle(document.body).boxSizing).toBe('border-box');
     expect(getComputedStyle(document.body).fontFamily).toContain('-apple-system');
-    expect(getComputedStyle(email).fontFamily).toContain('Roboto');
+    expect(getComputedStyle(email).fontFamily).toContain('system-ui');
     expect(window.location.pathname).toBe('/login');
     expect(startupErrors).toEqual([]);
     expect(fetch).not.toHaveBeenCalled();

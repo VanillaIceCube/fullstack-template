@@ -1,61 +1,65 @@
-import { Box, Button, Paper, Stack, Typography } from '@mui/material';
+import { Box, Button, Stack, Typography } from '@mui/material';
 import { Link as RouterLink } from 'react-router';
 import styles from './AuthForm.module.css';
 
 export function AuthLink({ to, children }) {
   return (
-    <Box component={RouterLink} className={styles.link} to={to}>
+    <RouterLink className={styles.link} to={to}>
       {children}
-    </Box>
+    </RouterLink>
   );
 }
 
-export default function AuthForm({ title, onSubmit, isSubmitting, submitLabel, footer, children }) {
+export default function AuthForm({
+  title,
+  onSubmit,
+  isSubmitting,
+  submitLabel,
+  footer,
+  children,
+  embedded = false,
+}) {
+  const Frame = embedded ? 'section' : 'main';
   return (
-    <Stack
-      spacing={2}
-      sx={{
-        alignItems: 'center',
-        maxWidth: 'sm',
-        p: { xs: 3, sm: 5.5 },
-        mx: 'auto',
-        justifyContent: 'center',
-        minHeight: '85vh',
-      }}
-    >
-      <Typography variant="h3" sx={{ mt: 2, fontWeight: 'bold', color: 'white' }}>
-        FullStackTemplate
-      </Typography>
-      <Paper
-        elevation={3}
-        sx={{
-          p: { xs: 3, sm: 4 },
-          pb: 2,
-          width: '100%',
-        }}
-      >
-        <Typography component="h1" variant="h5" sx={{ mb: 2, color: 'var(--surface-text)' }}>
-          {title}
-        </Typography>
-        <Box
-          component="form"
-          aria-label={title}
-          autoComplete="on"
-          sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}
-          onSubmit={(event) => {
-            event.preventDefault();
-            onSubmit();
-          }}
-        >
-          {children}
-          <Button fullWidth type="submit" disabled={isSubmitting} variant="contained">
-            {submitLabel}
-          </Button>
-          <Typography variant="caption" sx={{ textAlign: 'center', color: 'var(--surface-text)' }}>
-            {footer}
-          </Typography>
-        </Box>
-      </Paper>
-    </Stack>
+    <Frame className={embedded ? styles.embedded : styles.page}>
+      <div className={styles.layout}>
+        <div className={styles.identity}>
+          <img
+            alt=""
+            src={import.meta.env.BASE_URL + 'fullstacktemplate-mark.svg'}
+            width="52"
+            height="52"
+          />
+          <span className={styles.wordmark}>Full Stack Template</span>
+        </div>
+        <div className={styles.column}>
+          <Box
+            component="form"
+            className={styles.form}
+            aria-label={title}
+            autoComplete={embedded ? 'off' : 'on'}
+            onSubmit={(event) => {
+              event.preventDefault();
+              onSubmit();
+            }}
+          >
+            <Typography component={embedded ? 'h2' : 'h1'} variant="h4" sx={{ mb: 3 }}>
+              {title}
+            </Typography>
+            <Stack spacing={2.5}>
+              {children}
+              <Button fullWidth type="submit" disabled={isSubmitting} variant="contained">
+                {submitLabel}
+              </Button>
+              {footer && (
+                <Typography variant="body2" color="text.secondary">
+                  {footer}
+                </Typography>
+              )}
+            </Stack>
+          </Box>
+        </div>
+      </div>
+    </Frame>
   );
 }
