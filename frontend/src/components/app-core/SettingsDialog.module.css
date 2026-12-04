@@ -1,19 +1,17 @@
 .paper:global(.MuiDialog-paper) {
-  --inset: color-mix(in srgb, var(--surface-background) 85%, var(--page-text));
+  --inset: var(--page-background);
   --gutter: clamp(12px, 3.8vw, 22px);
-  --rule: color-mix(in srgb, var(--surface-text) 26%, transparent);
+  --rule: var(--divider);
   box-sizing: border-box;
   width: min(500px, calc(100% - 24px));
   max-width: none;
   max-height: calc(100dvh - 24px);
   margin: 12px;
-  border: 1.5px solid var(--page-background);
-  border-radius: 17px;
+  border: 1px solid var(--divider);
+  border-radius: 10px;
   background: var(--surface-background);
   color: var(--surface-text);
-  box-shadow:
-    0 3px 0 rgb(0 0 0 / 12%),
-    0 8px 22px rgb(0 0 0 / 16%);
+  box-shadow: 0 8px 32px rgb(20 35 56 / 14%);
 }
 
 .header {

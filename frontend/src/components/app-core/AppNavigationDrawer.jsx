@@ -1,6 +1,13 @@
+import LockIcon from '@mui/icons-material/LockOutlined';
+import MailIcon from '@mui/icons-material/MailOutlined';
+import NotificationsIcon from '@mui/icons-material/NotificationsOutlined';
+import RecoveryIcon from '@mui/icons-material/AutorenewOutlined';
+import CableIcon from '@mui/icons-material/CableOutlined';
+import CalendarIcon from '@mui/icons-material/CalendarMonthOutlined';
+import StatusIcon from '@mui/icons-material/InfoOutlined';
 import CloseIcon from '@mui/icons-material/Close';
-import SettingsIcon from '@mui/icons-material/Settings';
-import HomeIcon from '@mui/icons-material/Home';
+import HomeIcon from '@mui/icons-material/HomeOutlined';
+import SettingsIcon from '@mui/icons-material/SettingsOutlined';
 import {
   Box,
   Divider,
@@ -10,89 +17,102 @@ import {
   ListItemButton,
   ListItemIcon,
   ListItemText,
+  ListSubheader,
   Stack,
   Typography,
 } from '@mui/material';
-import { useNavigate } from 'react-router';
+import { NavLink } from 'react-router';
 import useSession from '../../hooks/authentication/useSession';
 
+const groups = [
+  {
+    name: 'Pages',
+    items: [
+      { label: 'Home', to: '/', Icon: HomeIcon },
+      { label: 'Account access', to: '/pages/account-access', Icon: LockIcon },
+    ],
+  },
+  {
+    name: 'Components',
+    items: [
+      { label: 'Calendar', to: '/components/calendar', Icon: CalendarIcon },
+      { label: 'Settings dialog', to: '/components/settings-dialog', Icon: SettingsIcon },
+      { label: 'Loading & recovery', to: '/components/loading-recovery', Icon: RecoveryIcon },
+      { label: 'Status messages', to: '/components/status-messages', Icon: StatusIcon },
+    ],
+  },
+  {
+    name: 'Services',
+    items: [
+      { label: 'Notifications', to: '/services/notifications', Icon: NotificationsIcon },
+      { label: 'Email', to: '/services/email', Icon: MailIcon },
+      { label: 'MCP connections', to: '/connections', Icon: CableIcon },
+    ],
+  },
+];
+
 export default function AppNavigationDrawer({ open, setOpen, onOpenSettings }) {
-  const navigate = useNavigate();
   const { accessToken } = useSession();
-
-  const goHome = () => {
-    setOpen(false);
-    navigate('/');
-  };
-
   return (
-    <Drawer
-      anchor="right"
-      open={open}
-      onClose={() => setOpen(false)}
-      sx={{
-        '& .MuiDrawer-paper': {
-          borderTopLeftRadius: 15,
-          borderBottomLeftRadius: 15,
-        },
-        '& .MuiListItemText-primary': { fontWeight: 'bold' },
-      }}
-    >
+    <Drawer anchor="right" open={open} onClose={() => setOpen(false)}>
       <Box
-        sx={{
-          width: { xs: 280, sm: 320 },
-          height: '100%',
-          minHeight: 0,
-          display: 'flex',
-          flexDirection: 'column',
-          bgcolor: 'var(--surface-background)',
-          color: 'var(--surface-text)',
-        }}
-        role="navigation"
+        component="nav"
+        aria-label="Main navigation"
+        sx={{ width: 'min(320px, 90vw)', height: '100%', display: 'flex', flexDirection: 'column' }}
       >
-        <Box sx={{ flex: 1, overflowY: 'auto' }}>
-          <Stack
-            direction="row"
-            sx={{ alignItems: 'center', justifyContent: 'space-between', p: 2 }}
-          >
-            <Typography variant="h6" sx={{ fontWeight: 'bold', color: 'var(--surface-text)' }}>
-              Full Stack Template
-            </Typography>
-            <IconButton
-              aria-label="close navigation"
-              onClick={() => setOpen(false)}
-              sx={{ color: 'var(--surface-text)' }}
+        <Stack direction="row" sx={{ p: 2, alignItems: 'center', justifyContent: 'space-between' }}>
+          <Typography fontWeight={700}>Full Stack Template</Typography>
+          <IconButton aria-label="close navigation" onClick={() => setOpen(false)}>
+            <CloseIcon />
+          </IconButton>
+        </Stack>
+        <Divider />
+        <Box sx={{ flex: 1, overflowY: 'auto', px: 1.5 }}>
+          {groups.map(({ name, items }) => (
+            <List
+              key={name}
+              aria-label={name}
+              subheader={<ListSubheader disableSticky>{name}</ListSubheader>}
             >
-              <CloseIcon />
-            </IconButton>
-          </Stack>
-          <Divider sx={{ borderBottomWidth: 2, mx: 1, bgcolor: 'var(--surface-text)' }} />
-          <List>
-            <ListItemButton onClick={goHome} sx={{ color: 'var(--surface-text)' }}>
-              <ListItemIcon sx={{ color: 'var(--surface-text)' }}>
-                <HomeIcon />
-              </ListItemIcon>
-              <ListItemText primary="Home" />
-            </ListItemButton>
-          </List>
-          <Typography
-            variant="body2"
-            sx={{ px: 2, py: 1, color: 'var(--surface-text)', opacity: 0.8 }}
-          >
-            Add application navigation here.
-          </Typography>
+              {items.map(({ label, to, Icon }) => (
+                <ListItemButton
+                  key={to}
+                  component={NavLink}
+                  to={to}
+                  end
+                  onClick={() => setOpen(false)}
+                  sx={{
+                    borderRadius: 1,
+                    borderInlineStart: '3px solid transparent',
+                    '&[aria-current="page"]': {
+                      bgcolor: 'action.selected',
+                      borderColor: 'primary.main',
+                      color: 'primary.main',
+                    },
+                  }}
+                >
+                  <ListItemIcon sx={{ minWidth: 38, color: 'inherit' }}>
+                    <Icon fontSize="small" />
+                  </ListItemIcon>
+                  <ListItemText primary={label} />
+                </ListItemButton>
+              ))}
+            </List>
+          ))}
         </Box>
         {accessToken && (
           <Box sx={{ pb: 'env(safe-area-inset-bottom)' }}>
-            <Divider sx={{ mx: 1, borderBottomWidth: 2, bgcolor: 'var(--surface-text)' }} />
+            <Divider />
             <ListItemButton
               component="button"
               aria-haspopup="dialog"
               onClick={onOpenSettings}
-              sx={{ width: '100%', minHeight: 48, color: 'var(--surface-text)' }}
+              sx={{ width: '100%', minHeight: 52 }}
             >
+              <ListItemIcon sx={{ minWidth: 38 }}>
+                <SettingsIcon fontSize="small" />
+              </ListItemIcon>
               <ListItemText primary="Settings" />
-              <SettingsIcon fontSize="small" />
             </ListItemButton>
           </Box>
         )}

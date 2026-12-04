@@ -1,5 +1,5 @@
 import useSession from '../../hooks/authentication/useSession';
-import AccountCircle from '@mui/icons-material/AccountCircle';
+import AccountCircle from '@mui/icons-material/AccountCircleOutlined';
 import MenuIcon from '@mui/icons-material/Menu';
 import {
   AppBar,
@@ -19,7 +19,7 @@ import NotificationsMenu from './NotificationsMenu';
 
 const AUTH_PATHS = ['/login', '/register', '/forgot-password', '/reset-password'];
 
-export default function AppHeader({ title, setDrawerOpen }) {
+export default function AppHeader({ title, setDrawerOpen, notificationRevision }) {
   const location = useLocation();
   const [profileAnchorEl, setProfileAnchorEl] = useState(null);
   const session = useSession();
@@ -33,10 +33,26 @@ export default function AppHeader({ title, setDrawerOpen }) {
     <Box sx={{ flexGrow: 1 }}>
       <AppBar position="static">
         <Toolbar sx={{ width: '100%', maxWidth: 'md', mx: 'auto' }}>
-          <Typography variant="h6" component="div" noWrap sx={{ flexGrow: 1 }}>
+          <Box
+            component="img"
+            alt=""
+            src={import.meta.env.BASE_URL + 'fullstacktemplate-mark.svg'}
+            sx={{ width: 30, height: 30, mr: 1, flexShrink: 0 }}
+          />
+          <Typography
+            component="div"
+            sx={{
+              flexGrow: 1,
+              minWidth: 0,
+              fontWeight: 700,
+              fontSize: { xs: '0.95rem', sm: '1.125rem' },
+              lineHeight: 1.2,
+              letterSpacing: '-0.03em',
+            }}
+          >
             {title}
           </Typography>
-          <NotificationsMenu />
+          <NotificationsMenu revision={notificationRevision} />
           <IconButton
             size="large"
             color="inherit"
@@ -76,10 +92,7 @@ export default function AppHeader({ title, setDrawerOpen }) {
                 }}
               />
             </MenuItem>
-            <Divider
-              variant="middle"
-              sx={{ my: 0.25, mx: 1, borderBottomWidth: 2, bgcolor: 'var(--surface-text)' }}
-            />
+            <Divider variant="middle" sx={{ my: 0.25, mx: 1, borderColor: 'divider' }} />
             {import.meta.env.VITE_MCP_ENABLED === '1' && (
               <MenuItem
                 component={RouterLink}
