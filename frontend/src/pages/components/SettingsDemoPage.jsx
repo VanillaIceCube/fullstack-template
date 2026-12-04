@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Button, FormControlLabel, List, ListItem, Paper, Switch, Typography } from '@mui/material';
 import SettingsDialog from '../../components/app-core/SettingsDialog';
-import ShowcasePage from '../../components/app/ShowcasePage';
+import ShowcasePageShell from '../../components/app/ShowcasePageShell';
 
 export default function SettingsDemoPage() {
   const [open, setOpen] = useState(false);
   const [compact, setCompact] = useState(false);
   return (
-    <ShowcasePage
+    <ShowcasePageShell
       title="Settings dialog"
       description="Try the shared settings dialog. Its spacing preference applies to this sample list for this visit."
     >
@@ -37,6 +37,6 @@ export default function SettingsDemoPage() {
           }
         />
       </SettingsDialog>
-    </ShowcasePage>
+    </ShowcasePageShell>
   );
 }

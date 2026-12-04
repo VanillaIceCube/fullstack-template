@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useSearchParams, Link } from 'react-router';
 import { Alert, Box, Button, TextField } from '@mui/material';
 import AuthForm from '../../components/app-core/AuthForm';
-import ShowcasePage from '../../components/app/ShowcasePage';
+import ShowcasePageShell from '../../components/app/ShowcasePageShell';
 
 const screens = {
   login: {
@@ -42,7 +42,7 @@ export default function AccountAccessPage() {
   const screen = Object.hasOwn(screens, requested) ? requested : 'login';
   const current = screens[screen];
   return (
-    <ShowcasePage
+    <ShowcasePageShell
       title="Account access"
       description="Walk through the account forms using sample details. Your current session stays signed in."
     >
@@ -97,6 +97,6 @@ export default function AccountAccessPage() {
           {screen === 'recover' && <Link to="/services/email">Preview the email</Link>}
         </Alert>
       )}
-    </ShowcasePage>
+    </ShowcasePageShell>
   );
 }

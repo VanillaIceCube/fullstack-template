@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Alert, Button, Paper, TextField, Typography } from '@mui/material';
-import ShowcasePage from '../../components/app/ShowcasePage';
+import ShowcasePageShell from '../../components/app/ShowcasePageShell';
 import { getPasswordResetEmailPreview } from '../../services/authentication/authApiClient';
 
 export default function EmailPage() {
@@ -22,7 +22,7 @@ export default function EmailPage() {
     }
   }
   return (
-    <ShowcasePage
+    <ShowcasePageShell
       title="Email"
       description="Walk through the password-reset request and read the email the app would send. This preview uses a sample address and sends no mail."
     >
@@ -60,6 +60,6 @@ export default function EmailPage() {
           </Button>
         </Paper>
       )}
-    </ShowcasePage>
+    </ShowcasePageShell>
   );
 }

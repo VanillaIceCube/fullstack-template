@@ -12,7 +12,7 @@ import {
   Stack,
   Typography,
 } from '@mui/material';
-import ShowcasePage from '../../components/app/ShowcasePage';
+import ShowcasePageShell from '../../components/app/ShowcasePageShell';
 
 export default function RecoveryPage() {
   const [state, setState] = useState('empty');
@@ -22,7 +22,7 @@ export default function RecoveryPage() {
     return () => clearTimeout(timer);
   }, [state]);
   return (
-    <ShowcasePage
+    <ShowcasePageShell
       title="Loading & recovery"
       description="Choose a state to see how a list behaves while waiting for data, when it is empty, or after a request fails."
     >
@@ -69,6 +69,6 @@ export default function RecoveryPage() {
         )}
         {state === 'ready' && <Typography role="status">1 item loaded: Sample item</Typography>}
       </Paper>
-    </ShowcasePage>
+    </ShowcasePageShell>
   );
 }

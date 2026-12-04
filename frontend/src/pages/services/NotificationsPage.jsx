@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Alert, Button } from '@mui/material';
-import ShowcasePage from '../../components/app/ShowcasePage';
+import ShowcasePageShell from '../../components/app/ShowcasePageShell';
 
 export default function NotificationsPage({ sendSample }) {
   const sendingRef = useRef(false);
@@ -19,7 +19,7 @@ export default function NotificationsPage({ sendSample }) {
     }
   }
   return (
-    <ShowcasePage
+    <ShowcasePageShell
       title="Notifications"
       description="Send a notification to your account. Open the bell in the header, then select the message to visit the calendar."
     >
@@ -39,6 +39,6 @@ export default function NotificationsPage({ sendSample }) {
       {state === 'error' && (
         <Alert severity="error">The notification could not be sent. Try again.</Alert>
       )}
-    </ShowcasePage>
+    </ShowcasePageShell>
   );
 }
