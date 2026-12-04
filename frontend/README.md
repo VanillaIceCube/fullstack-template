@@ -32,7 +32,7 @@ Vite listens on local port 3000. The Docker profile also sets the application ho
 
 `VITE_API_BASE_URL` sets the API origin. An unset value in native development uses `http://localhost:8000`. An explicitly empty value uses the page’s origin. Development Compose sets it at runtime. Production Docker builds compile an empty value into `dist/`. Treat all Vite variables as public.
 
-Set `VITE_MCP_ENABLED=1` to show Connected Apps and the consent routes. Match `DJANGO_MCP_ENABLED` on the backend. Local Compose sets both from the backend flag. With direct npm development, set the frontend flag before starting Vite. The template production image leaves it off.
+Set `VITE_MCP_ENABLED=1` to display live connections and enable the consent routes. Match `DJANGO_MCP_ENABLED` on the backend. Local Compose sets both from the backend flag. With direct npm development, set the frontend flag before starting Vite. The template production image leaves it off.
 
 Vite’s `base` sets the router and asset prefix independently of the API origin. Production serves the app at the domain root. Nginx serves deep links through the SPA fallback. [Frontend Nginx routes](docker/nginx.conf)
 
@@ -79,9 +79,9 @@ Use the shared theme for page and surface colors, Material UI controls and keybo
 
 ### Foundations
 
-- Use `--page-background` and `--page-text` for the dark document, and `--surface-background` and `--surface-text` for pale-yellow panels and gray controls. `CssBaseline` exposes the four tokens.
-- Use Material UI’s responsive `sx` values and light control styling. Outlined text fields have white backgrounds, inline editors stay transparent, and focused controls use the surface text color.
-- Preserve the system document font, Roboto controls and content-box document sizing. Use the app theme in tests so changes to the rendered controls are visible.
+- Blueprint uses a mist canvas, white surfaces, ink text and cobalt actions. Set the palette, typography and focus treatment in `src/theme.js`. Component styles consume the CSS variables exposed by the theme.
+- Replace `public/fullstacktemplate-mark.svg` for the wordmark icon and browser install surfaces. Update the connector copy in `backend/apps/mcp/chatgpt/assets/logo.svg`, the browser title and theme color in `index.html`, and install metadata in `public/manifest.json`.
+- At 900 px the auth layout switches from a compact wordmark above the form to a two-column layout with a cobalt construction grid. The form column is capped at 400 px.
 
 ### Authentication
 
@@ -94,12 +94,10 @@ Use the shared theme for page and surface colors, Material UI controls and keybo
 
 ### Application shell
 
-- Keep `Full Stack Template` as the placeholder app-header title until a
-  generated application replaces it.
-- Preserve the generic drawer, notification, profile, and logout entry points
-  when adding application routes.
-- Replace the placeholder Paper with application content instead of expanding
-  the template into another sample domain.
+- Home welcomes the signed-in user and opens the component navigation through Explore components. The drawer groups the Home link under Pages and the protected Calendar and Status messages examples under Components. The examples use the shared date picker and the application snackbar. Services → MCP connections opens the protected `/connections` page. With MCP disabled, it shows a read-only example. With MCP enabled, it lists the account’s authorized apps and is also reachable from Profile → Connected Apps.
+- Pages → Account access uses read-only sample details to walk through sign-in, registration and both password recovery screens. Components also includes Settings dialog and Loading & recovery. Their controls change demo-local state.
+- Services → Notifications creates an unread sample for the current account and refreshes its bell. The notification opens Calendar. Services → Email renders the Django password-reset message with an example link and opens the reset form preview.
+- Register component pages in `src/App.jsx` and their navigation links in `AppNavigationDrawer.jsx`. Replace the display name in the shell and shared auth form when branding a downstream app.
 - Add future product routes behind `AuthenticatedRoute` unless they are
   intentionally public.
 

@@ -1,3 +1,4 @@
+import ConnectedAppRow from '../../components/app/ConnectedAppRow';
 import { useSessionGuard } from '../../hooks/authentication/useSession';
 import { useEffect, useState } from 'react';
 import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material';
@@ -14,11 +15,21 @@ import {
 
 function ConnectionSurface({ title, children }) {
   return (
-    <Stack spacing={2} sx={{ p: 3, mx: 'auto', maxWidth: 560, mt: 8 }}>
-      <Typography variant="h4" sx={{ color: 'white', fontWeight: 'bold' }}>
+    <Stack
+      component="main"
+      spacing={2}
+      sx={{
+        p: { xs: 2, sm: 3 },
+        mx: 'auto',
+        maxWidth: 600,
+        mt: { xs: 2, sm: 5 },
+        overflowWrap: 'anywhere',
+      }}
+    >
+      <Typography component="h1" variant="h4">
         {title}
       </Typography>
-      <Paper sx={{ p: 3 }}>
+      <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderRadius: '10px' }}>
         <Stack spacing={2}>{children}</Stack>
       </Paper>
     </Stack>
@@ -242,6 +253,22 @@ export function OAuthConsent() {
 }
 
 export default function ConnectedApps() {
+  if (import.meta.env.VITE_MCP_ENABLED === '1') return <LiveConnections />;
+  return (
+    <ConnectionSurface title="MCP connections">
+      <Typography component="h2" variant="h6">
+        Connection preview
+      </Typography>
+      <Typography color="text.secondary">
+        MCP is turned off here. When enabled, apps you authorize appear on this page. You can also
+        find them under <strong>Profile → Connected Apps</strong>.
+      </Typography>
+      <ConnectedAppRow name="Example MCP client" clientId="example-client" disabled />
+    </ConnectionSurface>
+  );
+}
+
+function LiveConnections() {
   const isCurrentSession = useSessionGuard();
   const navigate = useNavigate();
   const [applications, setApplications] = useState(null);
@@ -279,31 +306,25 @@ export default function ConnectedApps() {
   };
 
   return (
-    <ConnectionSurface title="Connected Apps">
+    <ConnectionSurface title="MCP connections">
       {error && <Alert severity="error">{error}</Alert>}
       {!applications && !error && <Typography role="status">Loading connected apps…</Typography>}
-      {applications?.length === 0 && <Typography>No connected apps.</Typography>}
+      {applications?.length === 0 && (
+        <Box>
+          <Typography>No connected apps.</Typography>
+          <Typography variant="body2" color="text.secondary">
+            MCP clients appear here after you authorize them.
+          </Typography>
+        </Box>
+      )}
       {applications?.map((app) => (
-        <Stack
+        <ConnectedAppRow
           key={app.id}
-          direction="row"
-          sx={{
-            alignItems: 'center',
-            justifyContent: 'space-between',
-          }}
-        >
-          <Box>
-            <Typography sx={{ fontWeight: 'bold' }}>{app.name}</Typography>
-            <Typography variant="body2">{app.client_id}</Typography>
-          </Box>
-          <Button
-            disabled={revoking !== null}
-            onClick={() => revoke(app.id)}
-            aria-label={`Revoke ${app.name}`}
-          >
-            Revoke
-          </Button>
-        </Stack>
+          name={app.name}
+          clientId={app.client_id}
+          disabled={revoking !== null}
+          onRevoke={() => revoke(app.id)}
+        />
       ))}
       <Button onClick={() => navigate('/')}>Back to application</Button>
     </ConnectionSurface>
