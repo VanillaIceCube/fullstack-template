@@ -14,6 +14,8 @@ All notable changes to this project are documented in this file.
 - The feedback form shows characters remaining below Description starting at 1,500 of 2,000 characters.
 - The Send feedback and Settings icons align with the navigation rows and use the same 20 px size.
 - Clerk Kent classifies each feedback issue and links it to the best matching open ticket when one covers the same work. A standalone report also receives a Type, Priority, Domain and Size.
+- Django controls MCP discovery for the browser. Changing the backend setting takes effect on page reload without rebuilding the frontend. The local Docker example lists editable settings.
+- Configuration reviews now trace environment variables to their readers and check that documented overrides take effect. [Contributor guide](AGENTS.md#simplify-the-change)
 
 ## 2026-12-04
 
