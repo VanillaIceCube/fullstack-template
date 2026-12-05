@@ -1,4 +1,4 @@
-import { McpAvailabilityContext } from '../../components/app-core/ConnectionRoute';
+import { McpAvailabilityContext } from '../../components/app-core/McpAvailability';
 import ConnectedAppRow from '../../components/app/ConnectedAppRow';
 import { useSessionGuard } from '../../hooks/authentication/useSession';
 import { use, useEffect, useState } from 'react';

@@ -1,4 +1,4 @@
-import { McpAvailabilityContext } from '../../components/app-core/ConnectionRoute';
+import { McpAvailabilityContext } from '../../components/app-core/McpAvailability';
 import { startSession } from '../../services/authentication/sessionState';
 import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';

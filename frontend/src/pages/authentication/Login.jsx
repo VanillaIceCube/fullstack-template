@@ -1,4 +1,4 @@
-import { McpAvailabilityContext } from '../../components/app-core/ConnectionRoute';
+import { McpAvailabilityContext } from '../../components/app-core/McpAvailability';
 import { connectionReturnTo } from '../../services/authentication/authRedirect';
 import { TextField } from '@mui/material';
 import { use, useEffect, useState } from 'react';
