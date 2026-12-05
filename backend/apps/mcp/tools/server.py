@@ -6,6 +6,7 @@ from mcp.server.auth.middleware.auth_context import get_access_token
 from mcp.types import CallToolResult, TextContent, ToolAnnotations
 from pydantic import BaseModel, ConfigDict
 
+from apps.feedback.mcp_tools import register_feedback_tools
 from apps.mcp.framework.errors import ConnectionPermissionDenied, connection_error
 from apps.mcp.framework.oauth import resolve_token
 from apps.mcp.framework.server import create_server as create_framework_server
@@ -114,4 +115,5 @@ def create_server():
         """Save your empty account settings. Repeating the call preserves the same record."""
         return await call_settings(services.update_settings, {})
 
+    register_feedback_tools(server)
     return server
