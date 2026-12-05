@@ -56,7 +56,7 @@ Put shared styling and document defaults in the Material UI theme and `MuiCssBas
 
 ## 🐍 Backend
 
-The feedback app publishes explicit public submissions through the configured GitHub App installation. Django stores an idempotency receipt. The historical private endpoint and its staff-reviewed handoff remain separate. [Setup and review procedure](FEEDBACK.md)
+The feedback app publishes explicit public submissions through the configured GitHub App installation. Django stores an idempotency receipt that also schedules background triage. A separate backend worker classifies the published issue and links matching open work. The historical private endpoint and its staff-reviewed handoff remain separate. [Setup and review procedure](FEEDBACK.md)
 
 | Location under `backend/` | Where to put a change |
 | --- | --- |

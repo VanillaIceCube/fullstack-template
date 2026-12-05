@@ -10,6 +10,7 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- Django queues public feedback for background triage as soon as GitHub publishes the issue. A backend worker resumes unfinished jobs after restarts.
 - The feedback form shows characters remaining below Description starting at 1,500 of 2,000 characters.
 - The Send feedback and Settings icons align with the navigation rows and use the same 20 px size.
 - Clerk Kent classifies each feedback issue and links it to the best matching open ticket when one covers the same work. A standalone report also receives a Type, Priority, Domain and Size.
