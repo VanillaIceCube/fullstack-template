@@ -2,11 +2,24 @@
 
 All notable changes to this project are documented in this file.
 
+## 2026-12-05
+
+### Added
+
+- Connected MCP clients can open the feedback board and post public GitHub issues with the account owner’s feedback permission.
+
+### Changed
+
+- The feedback form shows characters remaining below Description starting at 1,500 of 2,000 characters.
+- The Send feedback and Settings icons align with the navigation rows and use the same 20 px size.
+- Clerk Kent classifies each feedback issue and links it to the best matching open ticket when one covers the same work. A standalone report also receives a Type, Priority, Domain and Size.
+
 ## 2026-12-04
 
 ### Added
 
 - New and reopened issues enter the JudeVerse project through Infrastructure’s reusable Triage Project workflow. [Project intake setup](https://github.com/VanillaIceCube/infrastructure/blob/main/docs/SETUP.md#judeverse-project-intake)
+- Send feedback opens a centered dialog on desktop and phone. Users can choose General Feedback, Bug Report, or Feature Request. A note below Description links to the public Feedback Board on GitHub. Signed-in users can post feedback, open their issue and retry a failed submission with their draft intact. Historical private reports remain available to authorized staff.
 
 ## 2026-12-02
 

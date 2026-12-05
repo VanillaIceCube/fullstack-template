@@ -56,6 +56,8 @@ Put shared styling and document defaults in the Material UI theme and `MuiCssBas
 
 ## 🐍 Backend
 
+The feedback app publishes explicit public submissions through the configured GitHub App installation. Django stores an idempotency receipt. The historical private endpoint and its staff-reviewed handoff remain separate. [Setup and review procedure](FEEDBACK.md)
+
 | Location under `backend/` | Where to put a change |
 | --- | --- |
 | `backend/` root | `manage.py` is the Django command entry point. Declare Python dependencies in `pyproject.toml`, update `uv.lock` alongside them and keep Ruff policy in `ruff.toml`. |
