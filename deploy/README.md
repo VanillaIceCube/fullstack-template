@@ -20,7 +20,7 @@ FullStackTemplate owns the local Docker profiles and an example production confi
 
 ## 💻 Local development
 
-Choose hot-swap Docker for editing source or standalone HTTPS for testing built images. Run the commands below from the repository root. Both profiles use `deploy/.env` and bind the same SQLite file with `create_host_path: false`. Initialize missing files before starting either profile. If the database path is a directory, inspect it before continuing.
+Choose hot-swap Docker for editing source or standalone HTTPS for testing built images. Run the commands below from the repository root. Both Docker profiles read `deploy/.env`, set the hosts, origins, and trusted proxy addresses, and bind the same SQLite file with `create_host_path: false`. A direct Django run reads `backend/.env` and supports its own database path. Initialize missing files before starting either profile. If the database path is a directory, inspect it before continuing.
 
 ```powershell
 if (-not (Test-Path deploy/.env)) { Copy-Item deploy/.env.example deploy/.env }
@@ -100,7 +100,7 @@ proxy/backend addresses and exact proxy trust together in Compose.
 
 ### Configuration and routing
 
-The env example uses localhost origins and console email. Reset messages stay in
+Compose sets local origins. The example selects console email. Reset messages stay in
 local logs unless you explicitly configure a real backend. Keep real credentials
 in ignored `.env`; never add them to `.env.example`.
 
@@ -145,7 +145,7 @@ If needed, add `127.0.0.1 fullstacktemplate.localhost` to your local hosts file.
 
 ### MCP integration
 
-Set `DJANGO_MCP_ENABLED=1` in `deploy/.env`. Compose also sets `VITE_MCP_ENABLED`. Recreate the development containers or rebuild the HTTPS stack to apply the change.
+Set `DJANGO_MCP_ENABLED=1` in `deploy/.env` and recreate the backend container. The running frontend discovers the backend’s MCP profile when the page loads.
 
 To connect ChatGPT, use a publicly reachable HTTPS origin or tunnel. Match the issuer, allowed host and CSRF origin to that URL, and use a local test database and client registration. [MCP setup](../backend/apps/mcp/README.md)
 

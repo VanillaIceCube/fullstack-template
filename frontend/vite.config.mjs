@@ -6,7 +6,13 @@ export default defineConfig(({ mode }) => ({
   plugins: [react()],
   optimizeDeps:
     mode === 'phone'
-      ? { include: ['@testing-library/react', '@testing-library/user-event'] }
+      ? {
+          include: [
+            '@testing-library/react',
+            '@testing-library/user-event',
+            '@mui/icons-material/ChatBubbleOutlineOutlined',
+          ],
+        }
       : undefined,
   server: {
     host: process.env.HOST || 'localhost',
@@ -18,7 +24,12 @@ export default defineConfig(({ mode }) => ({
   build: { outDir: 'dist', target: ['chrome117', 'edge121', 'firefox121', 'safari17'] },
   test: {
     include:
-      mode === 'phone' ? ['src/components/app-core/Calendar.test.jsx'] : ['src/**/*.test.{js,jsx}'],
+      mode === 'phone'
+        ? [
+            'src/components/app-core/Calendar.test.jsx',
+            'src/components/app-core/FeedbackDialog.browser.jsx',
+          ]
+        : ['src/**/*.test.{js,jsx}'],
     clearMocks: true,
     environment: 'jsdom',
     css: { include: [/\.module\.css$/] },
