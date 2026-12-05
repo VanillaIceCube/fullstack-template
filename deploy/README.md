@@ -166,6 +166,8 @@ If the frontend is stopped, use `run --rm --no-deps frontend npm ci` with the sa
 
 ## 🚀 Production releases
 
+Public issue reporting uses Clerk Kent. Configure its repository variables and secret before enabling it in a release. [Feedback deployment](../docs/FEEDBACK.md#production-release)
+
 A derived app supplies its own domain and networks before activating this release workflow. The launcher comes from the Infrastructure revision pinned in the app manifest. [Pinned release guide](https://github.com/VanillaIceCube/infrastructure/blob/51a48938ab24c11c4fe14a6e8d1becfce9936595/deploy/README.md)
 
 ### Release sequence
