@@ -12,7 +12,7 @@ import SettingsDialog from './components/app-core/SettingsDialog';
 import AppSettings from './components/app/AppSettings';
 import AppSnackbar from './components/app-core/AppSnackbar';
 import AuthenticatedRoute from './components/app-core/AuthenticatedRoute';
-import ConnectionRoute, { McpAvailabilityProvider } from './components/app-core/ConnectionRoute';
+import McpRouteGuard, { McpAvailabilityProvider } from './components/app-core/McpAvailability';
 import NavigationBridge from './components/app-core/NavigationBridge';
 
 const AccountAccessPage = lazy(() => import('./pages/authentication/AccountAccessPage'));
@@ -66,21 +66,21 @@ function ApplicationSession({ showSnackbar }) {
           <Route
             path="/connections/authorize"
             element={
-              <ConnectionRoute>
+              <McpRouteGuard>
                 <AuthenticatedRoute>
                   <OAuthConsent />
                 </AuthenticatedRoute>
-              </ConnectionRoute>
+              </McpRouteGuard>
             }
           />
           <Route
             path="/connections"
             element={
-              <ConnectionRoute allowPreview>
+              <McpRouteGuard allowPreview>
                 <AuthenticatedRoute>
                   <ConnectedApps />
                 </AuthenticatedRoute>
-              </ConnectionRoute>
+              </McpRouteGuard>
             }
           />
           <Route
