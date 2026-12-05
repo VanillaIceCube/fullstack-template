@@ -1,3 +1,4 @@
+import { McpAvailabilityContext } from './ConnectionRoute';
 vi.mock('@mui/material', async () => await vi.importActual('@mui/material'));
 import { Route, Routes } from 'react-router';
 import { screen, waitFor } from '@testing-library/react';
@@ -16,18 +17,20 @@ vi.mock('../../services/http/requestClient', () => ({
 }));
 
 describe('AppHeader', () => {
-  test.each(['0', '1'])('shows connected apps only for enabled MCP (%s)', async (enabled) => {
-    vi.stubEnv('VITE_MCP_ENABLED', enabled);
+  test.each([false, true])('shows connected apps only for enabled MCP (%s)', async (enabled) => {
     const user = userEvent.setup();
-    renderWithProviders(<AppHeader title="Full Stack Template" setDrawerOpen={setDrawerOpen} />);
+    renderWithProviders(
+      <McpAvailabilityContext value={enabled ? 'enabled' : 'disabled'}>
+        <AppHeader title="Full Stack Template" setDrawerOpen={setDrawerOpen} />
+      </McpAvailabilityContext>,
+    );
     await user.click(screen.getByLabelText('user profile'));
-    if (enabled === '1') {
+    if (enabled) {
       await user.click(screen.getByText('Connected Apps'));
       await waitFor(() => expect(screen.queryByText('Logout')).not.toBeInTheDocument());
     } else {
       expect(screen.queryByText('Connected Apps')).not.toBeInTheDocument();
     }
-    vi.unstubAllEnvs();
   });
 
   const setDrawerOpen = vi.fn();
@@ -113,11 +116,17 @@ describe('AppHeader navigation', () => {
   test.each(['click', 'keyboard'])(
     'Connected Apps supports %s navigation through its real link',
     async (activation) => {
-      vi.stubEnv('VITE_MCP_ENABLED', '1');
       const user = userEvent.setup();
       renderWithProviders(
         <Routes>
-          <Route path="/" element={<AppHeader title="Application" setDrawerOpen={vi.fn()} />} />
+          <Route
+            path="/"
+            element={
+              <McpAvailabilityContext value="enabled">
+                <AppHeader title="Application" setDrawerOpen={vi.fn()} />
+              </McpAvailabilityContext>
+            }
+          />
           <Route path="/connections" element={<h1>Connected Apps destination</h1>} />
         </Routes>,
       );
@@ -135,5 +144,4 @@ describe('AppHeader navigation', () => {
       ).toBeVisible();
     },
   );
-  afterEach(() => vi.unstubAllEnvs());
 });
