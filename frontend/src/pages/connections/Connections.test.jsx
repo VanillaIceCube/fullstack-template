@@ -1,3 +1,4 @@
+import { McpAvailabilityContext } from '../../components/app-core/ConnectionRoute';
 import { startSession } from '../../services/authentication/sessionState';
 import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -32,9 +33,9 @@ function LocationDisplay() {
   );
 }
 
-function renderFlow(route = `/connections/authorize${query}`) {
+function renderFlow(route = `/connections/authorize${query}`, enabled = true) {
   return renderWithProviders(
-    <>
+    <McpAvailabilityContext value={enabled ? 'enabled' : 'disabled'}>
       <Routes>
         <Route path="/" element={<div>Home</div>} />
         <Route
@@ -56,13 +57,12 @@ function renderFlow(route = `/connections/authorize${query}`) {
         <Route path="/login" element={<Login showSnackbar={vi.fn()} />} />
       </Routes>
       <LocationDisplay />
-    </>,
+    </McpAvailabilityContext>,
     { routeEntries: [route] },
   );
 }
 
 beforeEach(() => {
-  vi.stubEnv('VITE_MCP_ENABLED', '1');
   vi.clearAllMocks();
   sessionStorage.clear();
   sessionStorage.setItem('accessToken', 'JWT');
@@ -146,8 +146,7 @@ test('failed approval displays the server error without following a callback', a
 });
 
 test('shows a read-only service preview without requesting live connections when MCP is off', async () => {
-  vi.stubEnv('VITE_MCP_ENABLED', '0');
-  renderFlow('/connections');
+  renderFlow('/connections', false);
   expect(await screen.findByRole('heading', { name: 'MCP connections' })).toBeVisible();
   expect(screen.getByRole('heading', { name: 'Connection preview' })).toBeVisible();
   expect(screen.getByRole('button', { name: 'Revoke Example MCP client' })).toBeDisabled();
@@ -179,8 +178,6 @@ test('failed revocation keeps the connection visible', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('Network error');
   expect(screen.getByText('ChatGPT')).toBeInTheDocument();
 });
-
-afterEach(() => vi.unstubAllEnvs());
 
 test.each(['account change', 'unmount'])(
   'does not follow an old consent decision after %s',
