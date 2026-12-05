@@ -1,4 +1,4 @@
-import { McpAvailabilityContext } from './ConnectionRoute';
+import { McpAvailabilityContext } from './McpAvailability';
 import { Fragment, use } from 'react';
 import useSession from '../../hooks/authentication/useSession';
 import { Navigate, useLocation } from 'react-router';
