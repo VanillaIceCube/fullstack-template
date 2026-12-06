@@ -1,20 +1,17 @@
-"""Connection and account settings tools belonging to the template application."""
+"""Register the template's connection, settings and feedback tools."""
 
 from asgiref.sync import sync_to_async
 from django.conf import settings
 from mcp.server.auth.middleware.auth_context import get_access_token
 from mcp.types import CallToolResult, TextContent, ToolAnnotations
-from pydantic import BaseModel, ConfigDict
 
-from apps.feedback.mcp_tools import register_feedback_tools
 from apps.mcp.framework.errors import ConnectionPermissionDenied, connection_error
 from apps.mcp.framework.oauth import resolve_token
 from apps.mcp.framework.server import create_server as create_framework_server
 from apps.settings import services
 
-
-class AccountSettings(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+from .feedback import register_feedback_tools
+from .schemas import AccountSettings
 
 
 async def call_settings(service, *args):
