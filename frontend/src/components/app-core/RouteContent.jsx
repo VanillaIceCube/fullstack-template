@@ -29,19 +29,21 @@ class PageErrorBoundary extends Component {
   }
 }
 
-export default function RouteContent({ children }) {
+export default function RouteContent({ children, contentRef }) {
   const location = useLocation();
   return (
-    <PageErrorBoundary routeKey={`${location.pathname}${location.search}${location.hash}`}>
-      <Suspense
-        fallback={
-          <Box role="status" sx={{ p: 3 }}>
-            Loading page…
-          </Box>
-        }
-      >
-        {children}
-      </Suspense>
-    </PageErrorBoundary>
+    <Box ref={contentRef} sx={{ minHeight: { xs: 'calc(100dvh - 56px)', sm: 'auto' } }}>
+      <PageErrorBoundary routeKey={`${location.pathname}${location.search}${location.hash}`}>
+        <Suspense
+          fallback={
+            <Box role="status" sx={{ p: 3 }}>
+              Loading page…
+            </Box>
+          }
+        >
+          {children}
+        </Suspense>
+      </PageErrorBoundary>
+    </Box>
   );
 }

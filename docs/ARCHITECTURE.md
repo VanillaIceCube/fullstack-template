@@ -37,6 +37,7 @@ A login starts in `frontend/src/pages/authentication/Login.jsx`. The auth client
 | `src/pages/connections/` | Connected Apps and OAuth consent screens. The optional action review uses the same Connections page. |
 | `src/pages/home/` | The template's signed-in landing page. |
 | `src/hooks/authentication/` | Reactive session access and guards for work that may finish after the account or route changes. |
+| `src/hooks/gestures/` | Shared touch recognition for the navigation drawer and page refresh. The drawer and refresh indicator render feedback in `src/components/app-core/`. |
 | `src/hooks/notifications/` | Notification loading and state. Put its HTTP calls under `src/services/notifications/`. |
 | `src/services/authentication/` | Auth requests, post-login return paths for connected apps, and browser session storage. |
 | `src/services/connections/` | Consent, approval and connection-management requests. |

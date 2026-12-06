@@ -4,16 +4,20 @@ import useSession, { useSessionGuard } from './hooks/authentication/useSession';
 import RouteContent from './components/app-core/RouteContent';
 import { CssBaseline, ThemeProvider } from '@mui/material';
 import appTheme from './theme';
-import { lazy, useCallback, useState } from 'react';
-import { BrowserRouter as Router, Navigate, Route, Routes } from 'react-router';
+import { lazy, use, useCallback, useRef, useState } from 'react';
+import { BrowserRouter as Router, Navigate, Route, Routes, useMatch } from 'react-router';
 import AppHeader from './components/app-core/AppHeader';
 import AppNavigationDrawer from './components/app-core/AppNavigationDrawer';
 import SettingsDialog from './components/app-core/SettingsDialog';
 import AppSettings from './components/app/AppSettings';
 import AppSnackbar from './components/app-core/AppSnackbar';
 import AuthenticatedRoute from './components/app-core/AuthenticatedRoute';
-import McpRouteGuard, { McpAvailabilityProvider } from './components/app-core/McpAvailability';
+import McpRouteGuard, {
+  McpAvailabilityContext,
+  McpAvailabilityProvider,
+} from './components/app-core/McpAvailability';
 import NavigationBridge from './components/app-core/NavigationBridge';
+import { usePageGestures } from './hooks/gestures/usePageGestures';
 
 const AccountAccessPage = lazy(() => import('./pages/authentication/AccountAccessPage'));
 const SettingsDemoPage = lazy(() => import('./pages/components/SettingsDemoPage'));
@@ -34,9 +38,22 @@ const OAuthConsent = lazy(() =>
 
 function ApplicationSession({ showSnackbar }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const drawerGestureRef = useRef(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [notificationRevision, setNotificationRevision] = useState(0);
   const isCurrentSession = useSessionGuard();
+  const { accessToken } = useSession();
+  const connectionsRoute = useMatch('/connections');
+  const approvalRoute = useMatch('/connections/authorize');
+  const connectionsEnabled = use(McpAvailabilityContext) === 'enabled';
+  const gesturesEnabled = Boolean(accessToken) && !drawerOpen && !settingsOpen;
+  const openDrawer = () => setDrawerOpen(true);
+  const { gestureRef } = usePageGestures({
+    active: !approvalRoute && !(connectionsRoute && connectionsEnabled),
+    enabled: gesturesEnabled,
+    onOpenDrawer: openDrawer,
+    drawerGestureRef,
+  });
   async function sendSample() {
     await sendSampleNotification();
     if (isCurrentSession()) setNotificationRevision((revision) => revision + 1);
@@ -53,6 +70,7 @@ function ApplicationSession({ showSnackbar }) {
       <AppNavigationDrawer
         open={drawerOpen}
         setOpen={setDrawerOpen}
+        drawerGestureRef={drawerGestureRef}
         onOpenSettings={() => {
           setDrawerOpen(false);
           setSettingsOpen(true);
@@ -61,7 +79,7 @@ function ApplicationSession({ showSnackbar }) {
       <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)}>
         {settingsOpen && <AppSettings />}
       </SettingsDialog>
-      <RouteContent>
+      <RouteContent contentRef={gestureRef}>
         <Routes>
           <Route
             path="/connections/authorize"
@@ -78,7 +96,11 @@ function ApplicationSession({ showSnackbar }) {
             element={
               <McpRouteGuard allowPreview>
                 <AuthenticatedRoute>
-                  <ConnectedApps />
+                  <ConnectedApps
+                    gesturesEnabled={gesturesEnabled}
+                    onOpenDrawer={openDrawer}
+                    drawerGestureRef={drawerGestureRef}
+                  />
                 </AuthenticatedRoute>
               </McpRouteGuard>
             }

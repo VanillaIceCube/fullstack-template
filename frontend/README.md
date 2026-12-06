@@ -109,6 +109,8 @@ Use the shared theme for page and surface colors, Material UI controls and keybo
 
 Use the real router and Material UI controls in tests. Cover sign-in, account changes, redirect safety and failed lazy imports at the shell. The startup test boots the real React root, checks the signed-out form and exercises theme and focus behavior. [Startup test](src/index.test.jsx) · [Test placement](../docs/ARCHITECTURE.md#frontend)
 
+Use [usePageGestures](src/hooks/gestures/usePageGestures.js) on the current page surface. Pass the navigation action and the gesture ref from [GestureDrawer](src/components/app-core/GestureDrawer.jsx) to show the drawer during a swipe. Refreshable pages provide an async data reload and render [PullToRefreshIndicator](src/components/app-core/PullToRefreshIndicator.jsx) before their content. Keep existing data visible and report refresh failures through the page's usual error UI. Disable gestures while edits, dialogs, or app-specific dragging are active. Notoli and MacroMapper keep matching copies of the shared gesture code.
+
 Run these from `frontend/`. The production build also runs strict lint. Use `npm run lint:fix` to apply available fixes.
 
 ```powershell
