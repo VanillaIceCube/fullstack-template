@@ -6,6 +6,7 @@ All notable changes to this project are documented in this file.
 
 ### Added
 
+- On touch screens, navigation follows a leftward swipe before opening or sliding back on release. Swipe right on the drawer to close it. Pull down on the Connected Apps page to refresh its data.
 - Connected MCP clients can open the feedback board and post public GitHub issues with the account owner’s feedback permission.
 - New template apps inherit a caller for Infrastructure's reusable GitHub Deployment reporting workflow. [Deployment records](deploy/README.md#github-deployment-records)
 

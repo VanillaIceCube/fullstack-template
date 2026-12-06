@@ -1,9 +1,11 @@
 import { McpAvailabilityContext } from '../../components/app-core/McpAvailability';
 import ConnectedAppRow from '../../components/app/ConnectedAppRow';
 import { useSessionGuard } from '../../hooks/authentication/useSession';
-import { use, useEffect, useState } from 'react';
+import { use, useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material';
 import { useLocation, useNavigate } from 'react-router';
+import PullToRefreshIndicator from '../../components/app-core/PullToRefreshIndicator';
+import { usePageGestures } from '../../hooks/gestures/usePageGestures';
 import {
   decideActionApproval,
   decideConsent,
@@ -14,9 +16,10 @@ import {
   revokeConnection,
 } from '../../services/connections/connectionsClient';
 
-function ConnectionSurface({ title, children }) {
+function ConnectionSurface({ title, children, gestureRef, refreshIndicator }) {
   return (
     <Stack
+      ref={gestureRef}
       component="main"
       spacing={2}
       sx={{
@@ -24,12 +27,16 @@ function ConnectionSurface({ title, children }) {
         mx: 'auto',
         maxWidth: 600,
         mt: { xs: 2, sm: 5 },
+        minHeight: gestureRef ? { xs: 'calc(100dvh - 72px)', sm: 'calc(100dvh - 104px)' } : 0,
         overflowWrap: 'anywhere',
       }}
     >
-      <Typography component="h1" variant="h4">
-        {title}
-      </Typography>
+      <Box>
+        {refreshIndicator}
+        <Typography component="h1" variant="h4">
+          {title}
+        </Typography>
+      </Box>
       <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderRadius: '10px' }}>
         <Stack spacing={2}>{children}</Stack>
       </Paper>
@@ -253,9 +260,17 @@ export function OAuthConsent() {
   );
 }
 
-export default function ConnectedApps() {
+export default function ConnectedApps({ gesturesEnabled, onOpenDrawer, drawerGestureRef }) {
   const enabled = use(McpAvailabilityContext) === 'enabled';
-  if (enabled) return <LiveConnections />;
+  if (enabled) {
+    return (
+      <LiveConnections
+        gesturesEnabled={gesturesEnabled}
+        onOpenDrawer={onOpenDrawer}
+        drawerGestureRef={drawerGestureRef}
+      />
+    );
+  }
   return (
     <ConnectionSurface title="MCP connections">
       <Typography component="h2" variant="h6">
@@ -270,26 +285,45 @@ export default function ConnectedApps() {
   );
 }
 
-function LiveConnections() {
+function LiveConnections({ gesturesEnabled, onOpenDrawer, drawerGestureRef }) {
   const isCurrentSession = useSessionGuard();
   const navigate = useNavigate();
   const [applications, setApplications] = useState(null);
   const [error, setError] = useState('');
   const [revoking, setRevoking] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const loadIdRef = useRef(0);
+
+  const refreshApplications = useCallback(async () => {
+    if (!isCurrentSession()) return;
+    const id = ++loadIdRef.current;
+    const canPublish = () => id === loadIdRef.current && isCurrentSession();
+    setLoading(true);
+    setError('');
+    try {
+      const data = await loadConnections();
+      if (canPublish()) setApplications(data.applications);
+    } catch (err) {
+      if (canPublish()) setError(err.message);
+    } finally {
+      if (canPublish()) setLoading(false);
+    }
+  }, [isCurrentSession]);
 
   useEffect(() => {
-    let active = true;
-    loadConnections()
-      .then((data) => {
-        if (active && isCurrentSession()) setApplications(data.applications);
-      })
-      .catch((err) => {
-        if (active && isCurrentSession()) setError(err.message);
-      });
+    void refreshApplications();
     return () => {
-      active = false;
+      loadIdRef.current += 1;
     };
-  }, [isCurrentSession]);
+  }, [refreshApplications]);
+
+  const { gestureRef, ...pull } = usePageGestures({
+    enabled: gesturesEnabled,
+    refreshEnabled: !loading && revoking === null,
+    onOpenDrawer,
+    drawerGestureRef,
+    onRefresh: refreshApplications,
+  });
 
   const revoke = async (id) => {
     if (!isCurrentSession()) return;
@@ -308,9 +342,15 @@ function LiveConnections() {
   };
 
   return (
-    <ConnectionSurface title="MCP connections">
+    <ConnectionSurface
+      title="MCP connections"
+      gestureRef={gestureRef}
+      refreshIndicator={<PullToRefreshIndicator {...pull} />}
+    >
       {error && <Alert severity="error">{error}</Alert>}
-      {!applications && !error && <Typography role="status">Loading connected apps…</Typography>}
+      {!applications && loading && !pull.isRefreshing && (
+        <Typography role="status">Loading connected apps…</Typography>
+      )}
       {applications?.length === 0 && (
         <Box>
           <Typography>No connected apps.</Typography>
@@ -324,7 +364,7 @@ function LiveConnections() {
           key={app.id}
           name={app.name}
           clientId={app.client_id}
-          disabled={revoking !== null}
+          disabled={revoking !== null || loading}
           onRevoke={() => revoke(app.id)}
         />
       ))}

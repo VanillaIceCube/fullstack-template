@@ -1,4 +1,5 @@
 import NavigationDrawerFooter from './NavigationDrawerFooter';
+import GestureDrawer from './GestureDrawer';
 import LockIcon from '@mui/icons-material/LockOutlined';
 import MailIcon from '@mui/icons-material/MailOutlined';
 import NotificationsIcon from '@mui/icons-material/NotificationsOutlined';
@@ -12,7 +13,6 @@ import SettingsIcon from '@mui/icons-material/SettingsOutlined';
 import {
   Box,
   Divider,
-  Drawer,
   IconButton,
   List,
   ListItemButton,
@@ -21,6 +21,7 @@ import {
   ListSubheader,
   Stack,
   Typography,
+  useMediaQuery,
 } from '@mui/material';
 import { NavLink } from 'react-router';
 import useSession from '../../hooks/authentication/useSession';
@@ -52,10 +53,23 @@ const groups = [
   },
 ];
 
-export default function AppNavigationDrawer({ open, setOpen, onOpenSettings }) {
+export default function AppNavigationDrawer({ open, setOpen, onOpenSettings, drawerGestureRef }) {
   const { accessToken } = useSession();
+  const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   return (
-    <Drawer anchor="right" open={open} onClose={() => setOpen(false)}>
+    <GestureDrawer
+      gestureRef={drawerGestureRef}
+      anchor="right"
+      open={open}
+      onClose={() => setOpen(false)}
+      onOpen={() => setOpen(true)}
+      disableSwipeToOpen
+      disableBackdropTransition
+      hysteresis={0.08}
+      minFlingVelocity={220}
+      ModalProps={{ keepMounted: false }}
+      transitionDuration={reduceMotion ? 0 : undefined}
+    >
       <Box
         component="nav"
         aria-label="Main navigation"
@@ -103,6 +117,6 @@ export default function AppNavigationDrawer({ open, setOpen, onOpenSettings }) {
         </Box>
         {accessToken && <NavigationDrawerFooter onOpenSettings={onOpenSettings} />}
       </Box>
-    </Drawer>
+    </GestureDrawer>
   );
 }
