@@ -88,6 +88,7 @@ For example, a change to shared OAuth discovery belongs in the framework and its
 | --- | --- |
 | `deploy/` | Local stacks and their inputs. `compose.hotswap.yml` mounts editable source, `compose.yml` runs built images behind local HTTPS, and `nginx.conf` routes between services. Commit local defaults to `.env.example` and keep machine-specific values in ignored `.env`. Keep local and production instructions together in `deploy/README.md`. |
 | `deploy/production/` | Example release policy lives in `app.json`, including the pinned Infrastructure commit, environment names and readiness probes. `compose.yml` describes the app services. The example domain and networks are onboarding inputs. Production activation belongs to an adopter with a configured target. |
+| [deploy/production/workers/](../deploy/production/workers/) | Infrastructure supplies the host worker modules included in each release bundle. `feedback_worker.py` prepares the Django worker, stops it before the SQLite backup and starts it after web readiness checks pass. Feedback triage itself lives in `backend/apps/feedback/tasks.py`. |
 | `deploy/tests/unit/` | Isolated release guards, such as readiness retry behavior and failure messages. The tracked tests are synchronized from Infrastructure's `deploy/tests/unit/`. |
 | `deploy/tests/integration/` | Release bundle contracts, host preflight, startup and disposable Docker/SQLite checks. The tracked tests are synchronized from Infrastructure's `deploy/tests/integration/`. |
 
