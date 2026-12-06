@@ -102,6 +102,7 @@
     ]
   },
   "workflow": {
-    "extra_env": {}
+    "extra_env": {},
+    "deployment_records": true
   }
 }

@@ -190,6 +190,10 @@ flowchart TD
 
 The launcher checks the backend directly and exercises the public routes. A failed startup or exhausted readiness check takes this app offline. The gateway and other apps continue serving.
 
+### GitHub Deployment records
+
+The template includes a caller for Infrastructure's reusable deployment reporting workflow. Once a derived app configures and authorizes production, its **Deployments → production** page links each promotion outcome to the exact Actions attempt and built image digests. The reporter uses the `app` value in [app.json](production/app.json) for image names and records. [Deployment reporting and recovery](https://github.com/VanillaIceCube/infrastructure/blob/main/deploy/README.md#github-deployment-records)
+
 ### Host preparation and activation
 
 Before creating or changing production directories, lock files, or shared networks, get approval from the operator responsible for that host.

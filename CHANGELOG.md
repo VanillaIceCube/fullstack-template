@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file.
 ### Added
 
 - Connected MCP clients can open the feedback board and post public GitHub issues with the account owner’s feedback permission.
+- New template apps inherit a caller for Infrastructure's reusable GitHub Deployment reporting workflow. [Deployment records](deploy/README.md#github-deployment-records)
 
 ### Fixed
 
