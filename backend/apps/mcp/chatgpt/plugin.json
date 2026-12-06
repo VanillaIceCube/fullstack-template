@@ -19,11 +19,12 @@
       "interface": {
         "displayName": "FullStackTemplate",
         "shortDescription": "Connect your application",
-        "longDescription": "Starter connection for a derived FullStackTemplate application. Initialize the application, implement its tools, configure its HTTPS origin, enable MCP, and register the public OAuth client before connecting. The template sample only checks the authenticated connection.",
+        "longDescription": "Starter connection for a derived FullStackTemplate application. Initialize the application, implement its tools, configure its HTTPS origin, enable MCP, and register the public OAuth client before connecting. The template supports a connection check, account settings and posting public feedback on GitHub.",
         "developerName": "Jude Andrew Alaba",
         "category": "Developer Tools",
         "capabilities": [
-          "Read"
+          "Read",
+          "Write"
         ],
         "websiteURL": "https://app.example.com",
         "supportURL": "https://github.com/vanillaicecube/fullstack-template/issues",

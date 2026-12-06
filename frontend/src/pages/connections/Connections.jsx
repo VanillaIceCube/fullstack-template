@@ -1,6 +1,7 @@
+import { McpAvailabilityContext } from '../../components/app-core/McpAvailability';
 import ConnectedAppRow from '../../components/app/ConnectedAppRow';
 import { useSessionGuard } from '../../hooks/authentication/useSession';
-import { useEffect, useState } from 'react';
+import { use, useEffect, useState } from 'react';
 import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material';
 import { useLocation, useNavigate } from 'react-router';
 import {
@@ -253,7 +254,8 @@ export function OAuthConsent() {
 }
 
 export default function ConnectedApps() {
-  if (import.meta.env.VITE_MCP_ENABLED === '1') return <LiveConnections />;
+  const enabled = use(McpAvailabilityContext) === 'enabled';
+  if (enabled) return <LiveConnections />;
   return (
     <ConnectionSurface title="MCP connections">
       <Typography component="h2" variant="h6">

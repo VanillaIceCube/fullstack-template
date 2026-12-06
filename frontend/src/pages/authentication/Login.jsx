@@ -1,6 +1,7 @@
+import { McpAvailabilityContext } from '../../components/app-core/McpAvailability';
 import { connectionReturnTo } from '../../services/authentication/authRedirect';
 import { TextField } from '@mui/material';
-import { useEffect, useState } from 'react';
+import { use, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { login } from '../../services/authentication/authApiClient';
 import { formatAuthErrorMessage } from '../../services/http/apiResponse';
@@ -13,6 +14,7 @@ export default function Login({ showSnackbar }) {
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
+  const allowConnectionReturn = use(McpAvailabilityContext) !== 'disabled';
   const isCurrentSession = useSessionGuard({ trackLocation: true });
   const location = useLocation();
 
@@ -40,9 +42,8 @@ export default function Login({ showSnackbar }) {
       startSession(data);
       showSnackbar('success', `Welcome ${data.username || email.split('@')[0] || 'there'}!`);
       const next =
-        import.meta.env.VITE_MCP_ENABLED === '1'
-          ? connectionReturnTo(new URLSearchParams(location.search).get('next'))
-          : null;
+        allowConnectionReturn &&
+        connectionReturnTo(new URLSearchParams(location.search).get('next'));
       navigate(next || '/');
     } catch (error) {
       // A session storage failure can also advance the session version.

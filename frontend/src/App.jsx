@@ -12,6 +12,7 @@ import SettingsDialog from './components/app-core/SettingsDialog';
 import AppSettings from './components/app/AppSettings';
 import AppSnackbar from './components/app-core/AppSnackbar';
 import AuthenticatedRoute from './components/app-core/AuthenticatedRoute';
+import McpRouteGuard, { McpAvailabilityProvider } from './components/app-core/McpAvailability';
 import NavigationBridge from './components/app-core/NavigationBridge';
 
 const AccountAccessPage = lazy(() => import('./pages/authentication/AccountAccessPage'));
@@ -62,22 +63,24 @@ function ApplicationSession({ showSnackbar }) {
       </SettingsDialog>
       <RouteContent>
         <Routes>
-          {import.meta.env.VITE_MCP_ENABLED === '1' && (
-            <Route
-              path="/connections/authorize"
-              element={
+          <Route
+            path="/connections/authorize"
+            element={
+              <McpRouteGuard>
                 <AuthenticatedRoute>
                   <OAuthConsent />
                 </AuthenticatedRoute>
-              }
-            />
-          )}
+              </McpRouteGuard>
+            }
+          />
           <Route
             path="/connections"
             element={
-              <AuthenticatedRoute>
-                <ConnectedApps />
-              </AuthenticatedRoute>
+              <McpRouteGuard allowPreview>
+                <AuthenticatedRoute>
+                  <ConnectedApps />
+                </AuthenticatedRoute>
+              </McpRouteGuard>
             }
           />
           <Route
@@ -160,7 +163,7 @@ function ApplicationSession({ showSnackbar }) {
 }
 
 export default function App() {
-  const { version } = useSession();
+  const { version, accessToken } = useSession();
   const [snackbar, setSnackbar] = useState({ open: false, severity: 'info', message: '', version });
   const showSnackbar = useCallback((severity, message) => {
     setSnackbar({ open: true, severity, message, version: getSessionVersion() });
@@ -169,7 +172,9 @@ export default function App() {
     <ThemeProvider theme={appTheme}>
       <CssBaseline />
       <Router basename={import.meta.env.BASE_URL}>
-        <ApplicationSession key={version} showSnackbar={showSnackbar} />
+        <McpAvailabilityProvider signedIn={Boolean(accessToken)}>
+          <ApplicationSession key={version} showSnackbar={showSnackbar} />
+        </McpAvailabilityProvider>
       </Router>
       <AppSnackbar
         open={snackbar.open && snackbar.version === version}

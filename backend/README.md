@@ -10,6 +10,7 @@ Start at the project URL configuration to trace a request to its Django app. The
 | --- | --- |
 | Account registration, login or password recovery | [Authentication](apps/authentication/) |
 | Recipient notifications | [Notifications](apps/notifications/) |
+| Public feedback publishing, private historical reports and staff review | [Feedback app](apps/feedback/) · [Setup and review](../docs/FEEDBACK.md) |
 | Runtime settings and mail | [Django settings](config/settings.py) |
 
 ## 💻 Local development
@@ -119,7 +120,7 @@ Plain text, HTML, reply-to, cc and bcc use Anymail's maintained serialization.
 
 ## 🔌 MCP integration
 
-The optional MCP profile provides a connection check and scoped access to the connected user's account settings. [MCP guide](apps/mcp/README.md#application-tools)
+The optional MCP profile provides a connection check, scoped account settings and public GitHub feedback. [MCP guide](apps/mcp/README.md#application-tools)
 
 <a id="checks"></a>
 

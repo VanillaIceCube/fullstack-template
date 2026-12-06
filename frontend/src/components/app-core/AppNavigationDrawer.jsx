@@ -1,3 +1,4 @@
+import NavigationDrawerFooter from './NavigationDrawerFooter';
 import LockIcon from '@mui/icons-material/LockOutlined';
 import MailIcon from '@mui/icons-material/MailOutlined';
 import NotificationsIcon from '@mui/icons-material/NotificationsOutlined';
@@ -100,22 +101,7 @@ export default function AppNavigationDrawer({ open, setOpen, onOpenSettings }) {
             </List>
           ))}
         </Box>
-        {accessToken && (
-          <Box sx={{ pb: 'env(safe-area-inset-bottom)' }}>
-            <Divider />
-            <ListItemButton
-              component="button"
-              aria-haspopup="dialog"
-              onClick={onOpenSettings}
-              sx={{ width: '100%', minHeight: 52 }}
-            >
-              <ListItemIcon sx={{ minWidth: 38 }}>
-                <SettingsIcon fontSize="small" />
-              </ListItemIcon>
-              <ListItemText primary="Settings" />
-            </ListItemButton>
-          </Box>
-        )}
+        {accessToken && <NavigationDrawerFooter onOpenSettings={onOpenSettings} />}
       </Box>
     </Drawer>
   );

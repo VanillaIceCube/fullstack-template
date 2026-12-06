@@ -1,6 +1,6 @@
 # 🔌 FullStackTemplate MCP
 
-FullStackTemplate provides the shared MCP transport and OAuth framework used by Notoli and MacroMapper. Its optional application registry exposes a connection check and account settings.
+FullStackTemplate provides the shared MCP transport and OAuth framework used by Notoli and MacroMapper. Its optional application registry exposes a connection check, account settings and public feedback.
 
 ## 🧭 Structure
 
@@ -52,7 +52,7 @@ Use a public authorization-code client with S256 PKCE and authentication method 
 
 Check the success message and the saved entry in Django admin. The command can exit successfully after a duplicate ID or invalid callback leaves the database unchanged. Edit an existing registration explicitly in admin.
 
-Set `DJANGO_FRONTEND_BASE_URL` to the React origin and build or start React with `VITE_MCP_ENABLED=1` (Docker build argument `VITE_MCP_ENABLED=1`). The template production profile leaves both flags off.
+Set `DJANGO_FRONTEND_BASE_URL` to the browser origin. The frontend reads this backend’s public OAuth resource metadata to discover whether MCP is enabled. The template production profile leaves MCP off.
 
 The default registry is `apps.mcp.tools.server.create_server`. A derived application can select a different registry with `DJANGO_MCP_SERVER_FACTORY`. [Template tools](#application-tools)
 
@@ -112,6 +112,8 @@ Keep the backend on a private network. Set `DJANGO_TRUSTED_PROXY_IPS` to the rev
 
 ## 🧰 Application tools
 
+`get_feedback_board` uses the baseline grant to return the configured public GitHub board. When publishing is disabled, its repository and URL are null. To use `post_feedback`, grant `fullstacktemplate:feedback` and confirm the user wants the exact description posted publicly. Pass the discovered repository, kind, description and a new submission UUID. Reuse the same UUID and arguments on retry. The tool returns the issue number and URL. Both the form and MCP share a ten-submission hourly limit per account.
+
 `connection_status` checks the baseline `fullstacktemplate:connect` grant. Both `get_settings` and `update_settings` additionally require consent to `fullstacktemplate:settings`. Both accept zero arguments and return `{}` while the template defines no preference fields. An explicit update saves the connected user's settings record. Repeating it is safe. These tools share the account service with the [REST endpoint](../../README.md#account-settings-api).
 
 <a id="chatgpt"></a>
@@ -127,7 +129,7 @@ Replace `app.example.com`, the client ID, scopes, name, slug and artwork in the 
 ### Connection files
 
 - [`plugin.json`](chatgpt/plugin.json): starter listing metadata and presentation.
-- [`mcp.json`](chatgpt/mcp.json): predefined public OAuth client and the connection and settings permissions requested during consent.
+- [`mcp.json`](chatgpt/mcp.json): predefined public OAuth client and the connection, settings and public feedback permissions requested during consent.
 - [`assets/logo.svg`](chatgpt/assets/logo.svg): FullStackTemplate's layered-code mark; derived applications should supply their own branding.
 
 The folder contains source metadata and artwork only. There are no local package

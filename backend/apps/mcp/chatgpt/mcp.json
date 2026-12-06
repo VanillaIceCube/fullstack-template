@@ -17,6 +17,7 @@
             "tokenUrl": "https://app.example.com/auth/mcp/token/",
             "baseScopes": [
               "fullstacktemplate:connect",
+              "fullstacktemplate:feedback",
               "fullstacktemplate:settings"
             ]
           }
