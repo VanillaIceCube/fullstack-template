@@ -63,10 +63,11 @@ The feedback app publishes explicit public submissions through the configured Gi
 | `backend/` root | `manage.py` is the Django command entry point. Declare Python dependencies in `pyproject.toml`, update `uv.lock` alongside them and keep Ruff policy in `ruff.toml`. |
 | `config/` and `config/tests/` | Put project-wide settings, environment handling, app registration and email configuration in `settings.py`. `urls.py` mounts app routes. `asgi.py` wires Django and the optional MCP transport, and `wsgi.py` exposes the WSGI application. Add settings and email-delivery regressions under `config/tests/`. |
 | `docker/` | Put backend production and hot-swap Dockerfiles and their adjacent, Dockerfile-specific ignore files here. Both use `backend/` as their build context. |
-| `apps/` | Django application packages. Put a reusable domain in its owning app, register a new app in `config/settings.py` and mount its HTTP routes in `config/urls.py` when needed. |
+| `apps/` | Register Django apps in `config/settings.py`. For REST apps, mount the app’s `urls.py` in `config/urls.py`, put HTTP handling in `views.py` and request validation in `serializers.py`. Keep persisted models in `models.py`, schema history in `migrations/` and multi-module behavior suites under `tests/`. |
 | `apps/authentication/` | Custom user model, admin registration, account serializers, registration, login and password recovery. Put schema changes in `migrations/` and behavior tests under `tests/`, grouped by flow. |
 | `apps/notifications/` | Notification model, admin registration, serialization and recipient-scoped API. Put endpoint behavior in `views.py`, routes in `urls.py`, model migrations in `migrations/` and regression cases in `tests/`. |
 | `apps/settings/` | Per-account settings model and validation shared by the authenticated REST endpoint and scoped MCP tools. |
+| `apps/feedback/` | `services.py` saves private feedback and handles public submissions from REST and MCP. `publishing.py` creates and recovers GitHub issues, `queue.py` claims and retries jobs, and `triage.py` classifies and links issues. Put worker and handoff commands in `management/commands/` and behavior tests in `tests/`. |
 | `apps/mcp/` | The MCP guide and packages for the shared implementation, starter tool registry and connector materials. Use the locations below for each. |
 
 ### MCP
@@ -74,7 +75,7 @@ The feedback app publishes explicit public submissions through the configured Gi
 | Location under `backend/apps/mcp/` | Where to put a change |
 | --- | --- |
 | `framework/` and `framework/tests/` | Canonical implementation. Put OAuth and consent in `oauth.py`, `views.py` and `urls.py`, transport and lifecycle in `server.py`, `routing.py` and `asgi.py`, and settings, proxy checks and error handling in their named modules. Add profile, OAuth or transport regressions in the corresponding test suite. Changes to this shared contract start here and are adopted in each consuming app. |
-| `tools/` | `server.py` registers the connection check and scoped account settings tools. A derived app extends its registry, domain calls, scopes and sensitive-action approval handler in its repository. The template leaves the handler unconfigured and MCP disabled by default. |
+| `tools/` | `server.py` registers the connection, account settings and feedback tools. `feedback.py` calls the feedback service for board discovery and public posting. Put wire models in `schemas.py` and connector regressions under `tests/`. A derived app can extend the registry and configure its own sensitive-action approval handler. The template leaves the handler unconfigured and MCP disabled by default. |
 | `chatgpt/` and `chatgpt/assets/` | `mcp.json` describes the example endpoint and OAuth client, `plugin.json` describes the listing, and `assets/` holds its referenced logo. Its local `.gitignore` excludes ZIP archives and account-specific `.app.json` files. |
 
 For example, a change to shared OAuth discovery belongs in the framework and its tests. A tool that reads a user's board belongs in Notoli. [Backend guide](../backend/README.md) · [MCP guide](../backend/apps/mcp/README.md)
