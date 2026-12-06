@@ -130,7 +130,7 @@ If registering new Apps, set `OBI_WAN_REVIEWER_LOGIN`, `LINT_EASTWOOD_REVIEWER_L
 
 #### Production setup for an adopter
 
-The template has no active production target. A deploying app supplies its own domain, Compose services, readiness checks, SSH host fingerprint and deployment credentials. Preserve the reviewed Infrastructure revision in `deploy/production/app.json`. Infrastructure owns shared ingress and TLS. Each app owns its authorized promotion to `env-prod` and keeps deployment credentials out of Dependabot. [Production setup and host preparation](../deploy/README.md#host-preparation-and-activation)
+The template has no active production target. A deploying app supplies its own domain, Compose services, readiness checks, SSH host fingerprint and deployment credentials. Verify the shared release files against Infrastructure's `main`. Infrastructure owns shared ingress and TLS. Each app owns its authorized promotion to `env-prod` and keeps deployment credentials out of Dependabot. [Production setup and host preparation](../deploy/README.md#host-preparation-and-activation)
 
 
 For a deploying app, set Actions variables `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PATH`, `DEPLOY_HOST_FINGERPRINT` and optionally `DEPLOY_PORT` (default 22). Store `DEPLOY_SSH_KEY` and `DJANGO_SECRET_KEY` as repository Actions secrets. Configure outbound email variables and `DJANGO_EMAIL_HOST_KEY` for the selected mail backend. The workflow uses its job token for GHCR. The source template has no active `env-prod` branch. Create production configuration only when onboarding a real release target. [Deployment workflow](../.github/workflows/ci-deploy.yml)

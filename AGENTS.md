@@ -59,7 +59,7 @@ Before implementing new behavior, check Context7 for the framework or library th
 - Make shared MCP framework changes here first. Track adoption and tests across the affected repositories using the [shared rollout policy](docs/MAINTENANCE.md#scope-and-ownership).
 - Keep application-specific tools, accounts, grants, and credentials with their app. The template leaves the optional approval hook unavailable.
 - Treat the host, domain, and network values as examples. The template has no active production target. New-app onboarding and live activation require separate authorization.
-- Change shared release code in Infrastructure, then synchronize the pinned revision in `deploy/production/app.json`. Preserve example settings when testing onboarding. Use disposable infrastructure for tests.
+- Change shared release code in Infrastructure, then synchronize the shared files and verify them against Infrastructure's `main`. Preserve example settings when testing onboarding. Use disposable infrastructure for tests.
 
 ## 📁 Where to work
 
