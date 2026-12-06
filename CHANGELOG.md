@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## 2026-12-06
+
+### Changed
+
+- Clerk Kent keeps the original feedback issue and creates or reuses a shared parent when the work applies across JudeVerse. Triage links confirmed sister issues and records verified published branches when GitHub cannot attach them through its API. Simultaneous reports can create duplicate parents for daily triage to resolve. [Feedback triage](docs/FEEDBACK.md#automatic-triage)
+
 ## 2026-12-05
 
 ### Added
