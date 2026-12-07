@@ -6,6 +6,7 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- On mobile, left swipes and pull-to-refresh can start on ordinary page buttons. Tapping a button still runs its action.
 - Pull-to-refresh responds to a shorter drag and moves the indicator without shifting page content. The dashboard drawer opens with a shorter left swipe.
 
 ### Changed
