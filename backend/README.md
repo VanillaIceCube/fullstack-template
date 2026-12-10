@@ -86,7 +86,7 @@ Opening Settings reads `GET /api/settings/` with the signed-in user's JWT. The t
 The authenticated `GET /auth/email-preview/` endpoint renders the same password-reset subject and body with an inert example URL. The showcase reads this preview without generating a reset token or sending mail.
 
 Local development keeps Django's console backend. Resend API delivery uses the
-maintained `django-anymail==15.2` backend:
+maintained `django-anymail` backend pinned in [pyproject.toml](pyproject.toml).
 
 ```env
 DJANGO_EMAIL_BACKEND=anymail.backends.resend.EmailBackend

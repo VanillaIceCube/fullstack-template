@@ -231,7 +231,10 @@ test.each([
     expect(screen.getByText('Signed in as alice')).toBeInTheDocument();
     expect(screen.getByText('Target ID: 42')).toBeInTheDocument();
     expect(screen.getByText(/permanently delete or archive/)).toBeInTheDocument();
-    expect(screen.getByText(/spend AI credits/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Current records' })).toBeVisible();
+    expect(
+      screen.getByText('This action can spend AI credits. Do not retry it automatically.'),
+    ).toBeVisible();
     expect(screen.getByText(/<img src=x onerror=alert/)).toBeInTheDocument();
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
     expect(screen.getByText(/Current record/, { selector: 'pre' }).textContent).toContain(
