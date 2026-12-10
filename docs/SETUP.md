@@ -85,7 +85,7 @@ In **Settings → Advanced Security**, enable the dependency graph, Dependabot a
 | Ecosystem | Directory | Version-update policy |
 | --- | --- | --- |
 | npm | `/frontend` | Ignore TypeScript `7.0.x` for compatibility with the ESLint parser. |
-| uv | `/backend` | Update the locked Python dependencies. Preserve the lowercase `pyyaml` pin used by the updater. |
+| uv | `/backend` | Update the locked Python dependencies. |
 | GitHub Actions | `/` | Group `VanillaIceCube/infrastructure` references together and `VanillaIceCube/agent-hub` references together. |
 | Docker | `/backend/docker` | Ignore Python major and minor updates to preserve the locked Python 3.12 line. Patch and digest updates remain eligible. |
 | Docker | `/frontend/docker` | Track the frontend base images. |
