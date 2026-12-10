@@ -4,7 +4,7 @@
 
 FullStackTemplate provides a reusable React and Django foundation for building
 new applications. It includes accounts, notifications, an application shell,
-and the development and automation tooling used by Notoli and MacroMapper.
+and the development and automation tooling used by [Notoli](https://github.com/VanillaIceCube/notoli), [MacroMapper](https://github.com/VanillaIceCube/macromapper), and [Mera Mera no Mi Chest](https://github.com/VanillaIceCube/mera-mera-no-mi-chest).
 
 ## 🎬 Demo
 
