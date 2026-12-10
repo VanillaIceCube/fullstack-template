@@ -188,9 +188,7 @@ function ActionApproval({ reference, search }) {
                   )}
                   {approval.paid && (
                     <Alert severity="warning">
-                      This action can spend AI credits and publish shared food definitions and
-                      proposal data. It does not save a diary meal. No automatic paid retry is
-                      permitted.
+                      This action can spend AI credits. Do not retry it automatically.
                     </Alert>
                   )}
                   <Typography variant="h6">Exact changes</Typography>
@@ -200,7 +198,7 @@ function ActionApproval({ reference, search }) {
                   >
                     {JSON.stringify(approval.changes, null, 2)}
                   </Box>
-                  <Typography variant="h6">Current records and catalog</Typography>
+                  <Typography variant="h6">Current records</Typography>
                   <Box
                     component="pre"
                     sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', m: 0 }}
@@ -238,8 +236,7 @@ function ActionApproval({ reference, search }) {
               )}
               {['in_progress', 'uncertain', 'completed'].includes(approval.status) && (
                 <Alert severity="info">
-                  This action has already been consumed. Inspect the existing result; do not submit
-                  paid work again automatically.
+                  This action was already submitted. Check the result before trying again.
                 </Alert>
               )}
             </>
