@@ -2,7 +2,7 @@
 
 <a id="fullstacktemplate-architecture"></a>
 
-FullStackTemplate supplies the React/Django foundation for Notoli and MacroMapper and is the source of their shared Python MCP framework. Add a feature here when both apps can adopt its behavior. Each app owns its product data, accounts, OAuth issuer, grants and tools.
+FullStackTemplate supplies the React/Django foundation for Notoli, MacroMapper and Mera Mera no Mi Chest and is the source of their shared Python MCP framework. Add a feature here when multiple apps can adopt its behavior. Each app owns its product data, accounts, OAuth issuer, grants and tools.
 
 <a id="repository-root-and-github"></a>
 

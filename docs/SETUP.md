@@ -37,7 +37,7 @@ Restart Codex and type `/mcp` to confirm `playwright` is connected. Start the ta
 
 ## 🚀 Set up a new application from FullStackTemplate
 
-Follow this walkthrough when creating a repository from the template or restoring its GitHub configuration. For an existing JudeVerse app, use its own guide for its domains, credentials and release checks. [Notoli setup](https://github.com/VanillaIceCube/notoli/blob/main/docs/SETUP.md) · [MacroMapper setup](https://github.com/VanillaIceCube/macromapper/blob/main/docs/SETUP.md)
+Follow this walkthrough when creating a repository from the template or restoring its GitHub configuration. For an existing JudeVerse app, use its own guide for its domains, credentials and release checks. [Notoli setup](https://github.com/VanillaIceCube/notoli/blob/main/docs/SETUP.md) · [MacroMapper setup](https://github.com/VanillaIceCube/macromapper/blob/main/docs/SETUP.md) · [Mera Mera no Mi Chest setup](https://github.com/VanillaIceCube/mera-mera-no-mi-chest/blob/main/docs/SETUP.md)
 
 ### Give the application its own identity
 
