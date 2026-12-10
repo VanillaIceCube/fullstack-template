@@ -64,7 +64,7 @@ Approve a client in each app, then revoke it in the template. The other two acco
 - **[Frontend](frontend/README.md):** Build and test the UI.
 - **[Deployment](deploy/README.md):** Run Docker locally and review the release example.
 - **[Tickets](docs/TICKETS.md):** Write and update tickets.
-- **[Setup](docs/SETUP.md):** Configure the repository.
+- **[Setup](docs/SETUP.md)** covers local development and [launching a new JudeVerse app](docs/SETUP.md#new-application).
 - **[Workflows](docs/WORKFLOWS.md):** Follow the pipelines.
 - **[Maintenance](docs/MAINTENANCE.md):** Maintain the automation.
 - **[Changelog](CHANGELOG.md):** See what changed.
