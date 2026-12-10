@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## 2026-12-10
+
+### Changed
+
+- The [new application guide](docs/SETUP.md#new-application) now covers JudeVerse project intake, reviewers, feedback triage and the order for bringing a new app online through the shared gateway.
+
 ## 2026-12-09
 
 ### Changed

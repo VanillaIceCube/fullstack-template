@@ -2,6 +2,8 @@
 
 <a id="fullstacktemplate-setup"></a>
 
+[Local development](#-local-development) · [New JudeVerse application](#new-application) · [First production deployment](#production-setup-for-an-adopter)
+
 ## 💻 Local development
 
 Start the Docker development profile and open `http://fullstacktemplate.localhost:3000`. The backend listens on port 8000. For a native checkout, follow the backend guide to install the locked Python environment and migrate the database, then start the frontend. [Local Docker](../deploy/README.md#-local-development) · [Backend](../backend/README.md) · [Frontend](../frontend/README.md)
@@ -35,26 +37,50 @@ Restart Codex and type `/mcp` to confirm `playwright` is connected. Start the ta
 
 ---
 
+<a id="new-application"></a>
+
 ## 🚀 Set up a new application from FullStackTemplate
 
-Follow this walkthrough when creating a repository from the template or restoring its GitHub configuration. For an existing JudeVerse app, use its own guide for its domains, credentials and release checks. [Notoli setup](https://github.com/VanillaIceCube/notoli/blob/main/docs/SETUP.md) · [MacroMapper setup](https://github.com/VanillaIceCube/macromapper/blob/main/docs/SETUP.md) · [Mera Mera no Mi Chest setup](https://github.com/VanillaIceCube/mera-mera-no-mi-chest/blob/main/docs/SETUP.md)
+Start here for a new repository under `VanillaIceCube`. For an existing application, use its own settings and release history. [Notoli](https://github.com/VanillaIceCube/notoli/blob/main/docs/SETUP.md) · [MacroMapper](https://github.com/VanillaIceCube/macromapper/blob/main/docs/SETUP.md) · [Mera Mera no Mi Chest](https://github.com/VanillaIceCube/mera-mera-no-mi-chest/blob/main/docs/SETUP.md)
+
+| Phase | What to verify before moving on |
+| --- | --- |
+| [Create the app](#give-the-application-its-own-identity) | The new repository has its own history, local stack and feedback destination. A signed-in request reaches its backend. |
+| [Connect JudeVerse](#-github-settings) | A real issue reaches the shared board. Reviewers publish on a setup PR. The shared tools recognize the app. [Verification checklist](#verify-the-new-repository) |
+| [Launch with the operator](#production-setup-for-an-adopter) | The existing apps accept the new route, the gateway selects the right host and the new release passes its public probes. |
+
+Stop after repository verification for an app still in development. Host provisioning and production promotion each need separate authorization. FullStackTemplate itself has no live target.
 
 ### Give the application its own identity
 
-Set the new app's local hostname and environment names in its Docker configuration. Check the frontend API origin, Django hosts and CSRF origins together. For an app that exposes MCP, configure its public issuer, resource URL and client registration for that app. Keep example environment files safe to commit and put real values in the local ignored environment files. Start the app and exercise a browser-to-backend request before configuring GitHub. [Docker configuration](../deploy/README.md#-configuration-and-routing) · [Backend settings](../backend/README.md) · [MCP guide](../backend/apps/mcp/README.md)
+Confirm the repository slug, display name and local hostname. Create an empty public repo and clone it alongside `fullstack-template` and `infrastructure`. Check that `origin` points to the new repo and the initial branch is `main`.
+
+GitHub’s **Use this template** button is disabled on the source. From the **empty new clone**, use Git Bash or another POSIX shell to copy the tracked snapshot, including `.github/` and dotfiles. Record the printed template SHA in the initial commit.
+
+```sh
+git -C ../fullstack-template fetch origin main &&
+  source_sha=$(git -C ../fullstack-template rev-parse FETCH_HEAD) &&
+  echo "$source_sha" &&
+  git -C ../fullstack-template archive "$source_sha" | tar -xf -
+```
+
+1. **App identity.** Search case-insensitively for `fullstack-template`, `fullstacktemplate` and `app.example.com`. Update GitHub About, README, contributor instructions, package names and lockfiles, titles, icons, manifest, auth screens, password reset text and Django settings. Keep references to FullStackTemplate where it owns shared work. Review sample pages, routes and dependencies before shipping them.
+2. **Local stack.** Give the [Docker profiles](../deploy/README.md#-local-development) app-specific project names, hostnames, port variables and available subnets. Match the frontend API origin, Vite host, Django allowed hosts, CORS and CSRF origins. Keep real values in ignored environment files. Update the [MCP identity and manifests](../backend/apps/mcp/README.md) even if production MCP stays off.
+3. **Workflow callers.** Set the exact `github.repository` condition in [triage-project.yml](../.github/workflows/triage-project.yml) to match `VanillaIceCube/<slug>`. Keep the Infrastructure and AgentHub workflow references. Set the app, containers, networks and fixed `DJANGO_FEEDBACK_REPOSITORY` in [app.json](../deploy/production/app.json) and match [production Compose](../deploy/production/compose.yml). Keep the example domain until a real one is approved.
+4. **Generated workflow.** With Infrastructure current on `main`, run `python deploy/production/build_bundle.py --check-parity --source-root ../infrastructure --sync` from the app root. Review the generated image names and concurrency group in [ci-deploy.yml](../.github/workflows/ci-deploy.yml).
+5. **Local checks.** Run the [sign-in check](#-verify-locally), [backend tests](../backend/README.md#-checks), [frontend tests and build](../frontend/README.md#-checks) and [shared validators](#shared-validator-commands). Publish the reviewed seed to the new `main` and confirm the workflow callers appear under **Actions**.
 
 <a id="-github-settings"></a>
 
 ### GitHub settings
 
-Configure these settings on the new repository's default branch before activating required checks. The values below were checked against FullStackTemplate on November 28, 2026.
+Compare the new repository with a hosted sister app. Git copies the workflow files. Configure repository settings, GitHub App access, variables, secrets, issue views and rulesets separately.
 
 #### General and access
 
 | Under **Settings** | FullStackTemplate configuration |
 | --- | --- |
 | General → Repository | Public, default branch `main`. Issues, pull requests, Wiki and Discussions are enabled. Projects is enabled as a repository feature, but JudeVerse tracks work in native Issues. Downloads and Pages are off. |
-| General → Template repository | The source repo's GitHub **Template repository** switch is off. To offer GitHub's **Use this template** button, the source owner must enable it. An adopting application can remain an ordinary repo. |
 | General → Pull requests | Allow merge commits, squash merges and rebase merges. Merge commits use the standard merge title and PR title as the body. Squash merges use the commit or PR title and commit messages as the body. Leave automatic head-branch deletion, update-branch suggestions and web commit signoff off. |
 | General → Auto-merge | Enabled in the template. For a new app, turn this on after the default-branch policy emits its required check. [Branch protection](#-branch-protection) |
 | Access and integrations | The current template has one collaborator with admin access, zero repository webhooks, SSH deploy keys, custom autolinks or self-hosted runners. Configure the reviewer GitHub App installations separately. The production SSH credential authenticates to the app host. |
@@ -80,7 +106,7 @@ In **Settings → Actions → General**, enable Actions, allow all actions and r
 
 #### Dependabot
 
-In **Settings → Advanced Security**, enable the dependency graph, Dependabot alerts and Dependabot security updates. Security updates open remediation PRs for eligible alerts. Version updates use the configuration file on the default branch. The repository-wide **Grouped security updates** control is separate from the two Actions version-update groups below. [GitHub security-update settings](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/configure-security-updates)
+In **Settings → Advanced Security**, enable the dependency graph, Dependabot alerts, malware alerts and Dependabot security updates. Open **Dependabot rules** and turn off automatic dismissal of low-impact development-dependency alerts. Reopen both pages to check the saved settings. The repository-wide **Grouped security updates** control is separate from the two Actions version-update groups below. [GitHub security-update settings](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/configure-security-updates)
 
 | Ecosystem | Directory | Version-update policy |
 | --- | --- | --- |
@@ -95,6 +121,10 @@ All five entries specify `daily` at `00:00` with no timezone override. Dependabo
 #### Native issue tracking
 
 Open the owner's **Settings → Planning** and reuse the existing issue types and native single-select fields. If onboarding under another owner, configure the six types and the Priority, Domain and Size choices listed in the ticket guide. RoboCop uses the Bug type for new security tickets. Set the optional Actions variable `ROBOCOP_PARENT_ISSUE` to a parent issue number in the adopting repo if its alert tickets should be grouped. [Types, statuses and field choices](TICKETS.md)
+
+1. Match the sister apps’ automation labels, including `user-feedback`, `codeql`, `malware` and `vulnerability`. Link the repository to [JudeVerse project #14](https://github.com/users/VanillaIceCube/projects/14). Include it in the project description, README and issue search.
+2. Save the dedicated project-write credential as the repository Actions secret `JUDEVERSE_PROJECT_TOKEN`. The current user-owned project uses a classic token with the `project` scope from an account with write access. Follow [Infrastructure’s intake and rotation instructions](https://github.com/VanillaIceCube/infrastructure/blob/main/docs/SETUP.md#judeverse-project-intake).
+3. Once the caller is on `main`, open a setup issue as a user. Confirm **Triage Project** runs, the issue appears once on project #14 and both statuses read **Backlog**. Close and reopen the test issue to verify intake reuses its card. If the job is skipped, check the guard and event author before changing the token.
 
 #### Recreate the Detailed Kanban View
 
@@ -112,11 +142,15 @@ Open the new repository's **Issues** tab. Create a saved repository view, enter 
 
 Save the view, reopen it from **Issues**, and compare a card with the reference board. An open issue's native status determines its column and its issue type determines its swimlane. The new repo gets its own saved-view URL.
 
+#### Create the Feedback Board
+
+Save a second shared repository board named **Feedback Board** with `is:issue state:open label:user-feedback`. Copy its own view URL into the app’s setup guide. Replace the repository comparison and view ID in the [web client](../frontend/src/services/feedback/feedbackClient.js) and [MCP tool](../backend/apps/mcp/tools/feedback.py). Update their tests. Check that both return the new board and that a custom repository still falls back to its issue list.
+
 ### Credentials and integrations
 
 #### Reviewer identities
 
-Give the new application its own reviewer-only OpenAI project. Set the Actions variable `OPENAI_REVIEWERS_PROJECT_ID` to its project ID. Install the three reviewer GitHub Apps for this repository. For a new owner, register private Apps with the following repository permissions. Metadata read is implicit.
+Create an OpenAI project for the app’s automation. Confirm the spending limit and alert threshold with the owner. Mera used a $10 monthly hard limit and a 50% alert. Set the repository Actions variable `OPENAI_REVIEWERS_PROJECT_ID` even if `OPENAI_PROJECT_ID` already exists. Grant the three reviewer GitHub Apps access to the new repository and check their installations. Metadata read is implicit.
 
 | Reviewer | App ID variable | Private-key secret | OpenAI secret and key display name | App permissions |
 | --- | --- | --- | --- | --- |
@@ -124,16 +158,31 @@ Give the new application its own reviewer-only OpenAI project. Set the Actions v
 | Lint Eastwood | `LINT_EASTWOOD_APP_ID` | `LINT_EASTWOOD_PRIVATE_KEY` | `LINT_EASTWOOD_OPENAI_API_KEY` · CI · Lint Eastwood · Build Review | Contents write, pull requests write |
 | RoboCop | `ROBOCOP_APP_ID` | `ROBOCOP_PRIVATE_KEY` | `ROBOCOP_OPENAI_API_KEY` · CI · RoboCop · Security Review | Contents and checks read, pull requests and issues write, code-scanning and Dependabot alerts read |
 
-Set the numeric App IDs under **Actions → Variables**. Put the three complete App PEMs and the three matching OpenAI keys in both **Actions secrets** and **Dependabot secrets**. Each store needs the six values. Scope each OpenAI key to its reviewer's model and Responses access, including web search for Obi-Wan's major-upgrade reviews. Use the new application's own credentials throughout.
+Set the numeric App IDs under **Actions → Variables**. Create one restricted Responses API key per reviewer in the new project. Check model access and Obi-Wan’s web search for major upgrades. Obtain the matching multiline App PEMs through the approved credential store. Save all six secrets by the same names in **Actions** and **Dependabot** and rotate them together. Verify names and access without printing values. [Dependabot workflow credentials](https://docs.github.com/en/code-security/reference/supply-chain-security/troubleshoot-dependabot/dependabot-on-actions)
 
-If registering new Apps, set `OBI_WAN_REVIEWER_LOGIN`, `LINT_EASTWOOD_REVIEWER_LOGIN` and `ROBOCOP_REVIEWER_LOGIN` to their actual bot logins, including `[bot]`. Configure the caller's publication settings after a preview on the same PR head. [AgentHub reviewer contracts](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/MAINTENANCE.md#-reviewers-and-alert-triage)
+If registering new Apps, set `OBI_WAN_REVIEWER_LOGIN`, `LINT_EASTWOOD_REVIEWER_LOGIN` and `ROBOCOP_REVIEWER_LOGIN` to their actual bot logins, including `[bot]`. Leave `AGENT_HUB_PUBLISH_REVIEWS` unset for a same-repository setup PR. Check all three preview summaries on the same head, then set it to `true`, rerun CI and verify a native review from each bot on that head. [AgentHub preview and cutover](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/MAINTENANCE.md#-preview-and-cutover)
 
-#### Production setup for an adopter
+#### Clerk Kent feedback
 
-The template has no active production target. A deploying app supplies its own domain, Compose services, readiness checks, SSH host fingerprint and deployment credentials. Verify the shared release files against Infrastructure's `main`. Infrastructure owns shared ingress and TLS. Each app owns its authorized promotion to `env-prod` and keeps deployment credentials out of Dependabot. [Production setup and host preparation](../deploy/README.md#host-preparation-and-activation)
+Check the fourth GitHub App, Clerk Kent, for Issues read access across the search scope and write access where it posts or links issues. Review the signing credential’s installation scope with the owner. Configure these in **repository Actions** only, along with the project intake secret above. Keep production credentials out of Dependabot.
 
+| Feature | Actions variables | Actions secrets |
+| --- | --- | --- |
+| Public reporting | `CLERK_KENT_APP_ID`, `DJANGO_FEEDBACK_PUBLIC_ENABLED=1` | `CLERK_KENT_PRIVATE_KEY` (multiline PEM) |
+| Worker triage | Same App ID, `FEEDBACK_TRIAGE_ENABLED=1` | Same PEM and a fourth restricted Responses key, `CLERK_KENT_OPENAI_API_KEY`, for this app |
 
-For a deploying app, set Actions variables `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PATH`, `DEPLOY_HOST_FINGERPRINT` and optionally `DEPLOY_PORT` (default 22). Store `DEPLOY_SSH_KEY` and `DJANGO_SECRET_KEY` as repository Actions secrets. Configure outbound email variables and `DJANGO_EMAIL_HOST_KEY` for the selected mail backend. The workflow uses its job token for GHCR. The source template has no active `env-prod` branch. Create production configuration only when onboarding a real release target. [Deployment workflow](../.github/workflows/ci-deploy.yml)
+Both switches default to off and take effect on deployment. A manually opened issue exercises project intake. Clerk Kent’s worker processes app and MCP submissions with a feedback receipt. [Posting and triage](FEEDBACK.md#production-release) · [GitHub App permissions](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/SETUP.md#clerk-kent-feedback)
+
+### Register the app across JudeVerse
+
+Track the following changes with the owning repositories. The [Mera onboarding ticket](https://github.com/VanillaIceCube/agent-hub/issues/59) shows the coordinated PRs and verification.
+
+| Owner | Change and verify |
+| --- | --- |
+| AgentHub | Add the slug to the [issue skill roster](https://github.com/VanillaIceCube/agent-hub/blob/main/.agents/skills/manage-judeverse-issues/SKILL.md). Check audit, work, parity, merge and deploy instructions for fixed lists. After merge, verify the [installed skills](https://github.com/VanillaIceCube/agent-hub/blob/main/.agents/skills/README.md) resolve to the updated versions and a numbered workspace includes the new checkout. |
+| Infrastructure | Register the application profile in [plan-required-checks.js](https://github.com/VanillaIceCube/infrastructure/blob/main/.github/scripts/plan-required-checks.js) and the exact repository in [validate-workflows.js](https://github.com/VanillaIceCube/infrastructure/blob/main/.github/scripts/validate-workflows.js) for the deployment reporter’s initial `deployments: write` grant. Extend both tests. An unknown repo must still fail. |
+| Template and every app | Add the slug to the default `FEEDBACK_SEARCH_REPOS` in [settings.py](../backend/config/settings.py) and the companion apps in [triage.py](../backend/apps/feedback/triage.py). Check deployed overrides. Test matching reports in both directions while keeping product work in its app. [Feedback tests and expected links](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/SETUP.md#app-repository-settings) |
+| Maintainers | Update the README, AGENTS.md and guides that enumerate apps in each repo. Add the app to the **Daily GitHub Maintenance** task’s audit, label handling, cross-repo search and totals. Read back the saved scope and preserve its schedule. |
 
 <a id="-branch-protection"></a>
 
@@ -141,7 +190,7 @@ For a deploying app, set Actions variables `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY
 
 #### Main branch required checks
 
-Under **Settings → Rules → Rulesets**, recreate **Main Branch Protection** as an active branch ruleset targeting the default branch. The separate **Copilot review for default branch** ruleset is disabled in the source. [Template ruleset](https://github.com/VanillaIceCube/fullstack-template/rules/19855608)
+Under **Settings → Rules → Rulesets**, recreate **Main Branch Protection** as an active branch ruleset targeting the default branch. Match the sister apps’ Copilot review settings and leave the separate **Copilot review for default branch** ruleset disabled. [Template ruleset](https://github.com/VanillaIceCube/fullstack-template/rules/19855608)
 
 | Rule | Active template value |
 | --- | --- |
@@ -158,7 +207,7 @@ After the protected follow-up lands on `main`, verify that it emits `Dependabot 
 
 #### Shared validator commands
 
-From the application root, use a sibling Infrastructure checkout on the reviewed `main` revision for the shared validators.
+From the application root, use a sibling Infrastructure checkout on the reviewed `main` revision. The repository validator needs Docker Compose and Actionlint. It renders the profiles with synthetic settings. [Validator prerequisites](https://github.com/VanillaIceCube/infrastructure/blob/main/docs/MAINTENANCE.md#-checks-and-diagnostics)
 
 ```sh
 npm ci --prefix ../infrastructure/.github --ignore-scripts --no-audit --no-fund
@@ -170,6 +219,41 @@ python deploy/production/build_bundle.py --check-parity
 
 #### GitHub checks
 
-1. Verify a same-repository PR and a Dependabot PR independently. Check each native review and child job on the current head. A blocking verdict must fail its child job. A skipped job provides no review evidence.
-2. For a read-only ruleset audit, save the app's `main` ruleset and the head commit's check runs as JSON. Run `node ../infrastructure/.github/scripts/validate-reviewer-gates.js ruleset.json head-check-runs.json` from the app checkout.
-3. After the authorized merge, check the default-branch CodeQL baseline. Run the three alert feeds and verify RoboCop can reconcile issues and their native fields. An empty feed should complete successfully. Check project and key attribution in OpenAI Usage when a model was called. [Pipeline triggers](WORKFLOWS.md)
+1. Verify the setup PR and a Dependabot PR independently. Check each review and child job on the current head. A blocking verdict must fail its job. A skipped review or five successful update jobs cannot establish that Dependabot can use its secrets. Record that check as pending until a real PR runs. Check project and key attribution in OpenAI Usage when a model was called.
+2. Run the [required-check planner](https://github.com/VanillaIceCube/infrastructure/blob/main/docs/MAINTENANCE.md#main-branch-required-checks) on the live `main` ruleset. Expect the application profile with no additions, retirements or missing Actions bindings. For the reviewer audit, save the ruleset and head commit’s check runs as JSON and run `node ../infrastructure/.github/scripts/validate-reviewer-gates.js ruleset.json head-check-runs.json`.
+3. Verify one active **CodeQL Alert**, **Malware Alert** and **Vulnerability Alert** caller in the new repo. Check the manual CodeQL baseline, then the daily midnight Pacific runs. Reconciliation can publish tickets. Confirm RoboCop can set native fields when there are findings. An empty feed should succeed. [Pipeline triggers](WORKFLOWS.md#scheduled-runs)
+4. Record the setup PR, project item, both saved views, shared changes and any pending checks on the onboarding issue. Replace the copied walkthrough in the app’s own guide with its local settings, board links, operator instructions and a link back to this baseline.
+
+### Production setup for an adopter
+
+Agree on the public hostname, host operator, deployment account, app directory and release window. The hostname can differ from the repository slug. For example, `sabo.judeandrewalaba.com` routes to `mera-mera-no-mi-chest-backend` and `mera-mera-no-mi-chest-frontend`. Use the slug for service identity and the public name for HTTPS.
+
+#### Prepare the production branch
+
+1. Create the `production` GitHub environment for deployment records. Under **Rulesets**, target `refs/heads/env-prod` with **Production Branch Protection**. Require PRs and resolved threads, block deletion and force pushes, and leave the bypass list empty. The [PR workflow](../.github/workflows/ci-orchestrator.yml) excludes this branch, so apply the CI check profile to `main` only.
+2. For a new target, choose a reviewed baseline on `main` before the launch changes. **Creating `env-prod` can trigger [Deploy](../.github/workflows/ci-deploy.yml).** Keep Deploy disabled and withhold the deployment key while creating the branch. Verify the ruleset and check for queued or running attempts before enabling deployment. A delayed branch event caused [Mera’s first preflight](https://github.com/VanillaIceCube/mera-mera-no-mi-chest/actions/runs/48497422935) to fail on a missing `DEPLOY_PATH`. Never rerun that baseline as the release.
+3. Check who can change workflows. Deploy reads repository Actions settings directly. The GitHub environment alone cannot gate this job. Leave Deploy disabled while preparing the route and host.
+
+#### Prepare the shared route
+
+| Where | Change to review on `main` |
+| --- | --- |
+| Infrastructure | Reserve a non-overlapping ingress subnet and fixed gateway IP. Add the network to [Compose](https://github.com/VanillaIceCube/infrastructure/blob/main/compose.yml), the hostname and upstreams to [Nginx](https://github.com/VanillaIceCube/infrastructure/tree/main/gateway/nginx/vhosts), and the expected membership, addresses, virtual hosts and readiness mapping to [the host and release checks](https://github.com/VanillaIceCube/infrastructure/tree/main/gateway/scripts). Exercise TLS, routing and forwarded headers in the [gateway tests](https://github.com/VanillaIceCube/infrastructure/blob/main/.github/tests/integration/gateway.test.js). |
+| New app | Align the domain, Django origins, same-origin frontend, feedback repository and probes in [app.json](../deploy/production/app.json). Match the ingress and separate egress networks in Compose. Pin the gateway IP in `gateway.addresses`, `backend_required_env` and `environment.fixed.DJANGO_TRUSTED_PROXY_IPS`. Keep backend ports unpublished. Update the [connector URLs](../backend/apps/mcp/chatgpt/) and review issuer, resource and client registration before [enabling MCP](../deploy/README.md#production-mcp). |
+| Every hosted app | Include the new route in each `gateway.allowed_networks` list. The list describes all networks the shared proxy may join. Each app’s own services stay on their declared networks. [Mera’s network example](https://github.com/VanillaIceCube/mera-mera-no-mi-chest/pull/7) |
+
+Extend Infrastructure’s [release contract tests](https://github.com/VanillaIceCube/infrastructure/blob/main/deploy/tests/integration/test_contract.py) with the new route, trusted peer and full gateway network list. Merge Infrastructure first. [Sync the shared files](https://github.com/VanillaIceCube/infrastructure/blob/main/deploy/README.md#update-the-source-and-its-consumers) into the template and every app, inspect the generated workflows and run [parity and release checks](../deploy/README.md#release-checks) before merging consumer PRs. Preserve the template’s example configuration.
+
+Before promoting anything, complete the [host and credential checklist](../deploy/README.md#host-preparation-and-activation). Check that the origin certificate covers the new hostname. Keep public DNS on hold.
+
+#### Launch in dependency order
+
+Open each promotion PR from `main` into `env-prod`. Inspect the entire change and have the owner merge the reviewed head. Verify the resulting tree, run and health before proceeding. A merge to `main` alone leaves production unchanged. [Main-first releases](MAINTENANCE.md#main-first-releases)
+
+1. **Existing apps.** Promote the expanded allowlists while the new ingress network is still absent from the gateway. Verify each app’s readiness and available disk space.
+2. **Infrastructure.** Confirm `DEPLOY_ENABLED=true` in Infrastructure and promote the [gateway](https://github.com/VanillaIceCube/infrastructure/blob/main/gateway/README.md#operations). Check the existing sites at the origin and public edge. A new app can be completely absent at this point. A partially attached app fails gateway readiness.
+3. **Origin, then DNS.** Check the [new virtual host](../deploy/README.md#verify-the-origin-before-dns). Stop if another app answers. In Cloudflare, point the new hostname at the approved origin with proxying enabled and automatic TTL. Verify public DNS and HTTPS before launching the app. Plan for a brief unavailable response until its containers start.
+4. **New app.** Confirm the branch has no outstanding bootstrap run, enable Deploy and verify the destination and credentials. Promote the reviewed app. Watch the run through image publication, backup, migrations, readiness and worker startup. Both the original and retrying actors must be the repository owner.
+5. **Acceptance.** Match the [deployment record](../deploy/README.md#github-deployment-records) to the promoted SHA, run attempt and running image digests. Verify the [live app and feedback worker](../deploy/README.md#first-release-checks). If a check fails, hold dependent promotions and preserve the [recovery files](../deploy/README.md#recovery-after-a-failed-release).
+
+Mera’s launch promoted [Notoli](https://github.com/VanillaIceCube/notoli/pull/1235) and [MacroMapper](https://github.com/VanillaIceCube/macromapper/pull/598) first, then [Infrastructure](https://github.com/VanillaIceCube/infrastructure/pull/251) and finally [Mera](https://github.com/VanillaIceCube/mera-mera-no-mi-chest/pull/8).
