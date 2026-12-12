@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## 2026-12-12
+
+### Changed
+
+- The [new application guide](docs/SETUP.md#general-and-access) now tells maintainers to enable automatic branch deletion and verify it after merging the setup PR.
+
 ## 2026-12-10
 
 ### Changed
