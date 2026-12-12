@@ -74,6 +74,8 @@ Check the active session's system-provided agent identity before adding Codex at
 
 ## 🎟️ Ticket workflow
 
+Keep `main` as the only long-lived branch until [production setup](docs/SETUP.md#prepare-the-production-branch) adds `env-prod`. Use short-lived branches for active work. When setting up a repository, [enable automatic deletion of merged PR branches](docs/SETUP.md#general-and-access).
+
 Use the existing ticket when it covers the task. Keep its description, fields, and links current as decisions are made or the implementation changes. Follow the [ticket guide](docs/TICKETS.md) for status changes and closure.
 
 ## 🧪 Verification
