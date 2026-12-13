@@ -6,6 +6,7 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- Connected Apps now shows the full client ID below each app name, with Revoke beside the name so it stays in reach on narrow screens.
 - The [new application guide](docs/SETUP.md#general-and-access) now tells maintainers to enable automatic branch deletion and verify it after merging the setup PR.
 
 ## 2026-12-10
