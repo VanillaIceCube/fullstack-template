@@ -160,7 +160,11 @@ Create an OpenAI project for the app’s automation. Confirm the spending limit 
 
 Set the numeric App IDs under **Actions → Variables**. Create one restricted Responses API key per reviewer in the new project. Check model access and Obi-Wan’s web search for major upgrades. Obtain the matching multiline App PEMs through the approved credential store. Save all six secrets by the same names in **Actions** and **Dependabot** and rotate them together. Verify names and access without printing values. [Dependabot workflow credentials](https://docs.github.com/en/code-security/reference/supply-chain-security/troubleshoot-dependabot/dependabot-on-actions)
 
-If registering new Apps, set `OBI_WAN_REVIEWER_LOGIN`, `LINT_EASTWOOD_REVIEWER_LOGIN` and `ROBOCOP_REVIEWER_LOGIN` to their actual bot logins, including `[bot]`. Leave `AGENT_HUB_PUBLISH_REVIEWS` unset for a same-repository setup PR. Check all three preview summaries on the same head, then set it to `true`, rerun CI and verify a native review from each bot on that head. [AgentHub preview and cutover](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/MAINTENANCE.md#-preview-and-cutover)
+If registering new Apps, set `OBI_WAN_REVIEWER_LOGIN`, `LINT_EASTWOOD_REVIEWER_LOGIN` and `ROBOCOP_REVIEWER_LOGIN` to their actual bot logins, including `[bot]`. Leave `AGENT_HUB_REVIEW_PUBLISHING_ENABLED` unset for a same-repository setup PR. Check all three preview summaries on the same head, then set it to `true`, rerun CI and verify a native review from each bot on that head. [AgentHub preview and cutover](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/MAINTENANCE.md#-preview-and-cutover)
+
+#### Agent switches
+
+Set `AGENT_HUB_REVIEW_PUBLISHING_ENABLED=true` to post PR reviews and `AGENT_HUB_SECURITY_TRIAGE_ENABLED=true` to maintain alert tickets. Enable Clerk Kent with `AGENT_HUB_ISSUE_TRIAGE_ENABLED=true` after configuring access and retiring any Django feedback worker. [Agent switches](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/SETUP.md#agent-switches)
 
 #### Clerk Kent issue intake
 
@@ -168,7 +172,7 @@ Give Clerk Kent Issues read access across the search scope and write access wher
 
 | Feature | Actions variables | Actions secrets |
 | --- | --- | --- |
-| Public reporting | `CLERK_KENT_APP_ID`, `DJANGO_FEEDBACK_PUBLIC_ENABLED=1` | `CLERK_KENT_PRIVATE_KEY` (multiline PEM) |
+| Public reporting | `CLERK_KENT_APP_ID`, `DJANGO_PUBLIC_FEEDBACK_ENABLED=true` | `CLERK_KENT_PRIVATE_KEY` (multiline PEM) |
 | Issue triage | `CLERK_KENT_APP_ID`, `OPENAI_REVIEWERS_PROJECT_ID` | `CLERK_KENT_PRIVATE_KEY` and a dedicated `CLERK_KENT_OPENAI_API_KEY` in this repo’s reviewer project |
 
 Public posting defaults to off. Keep the Clerk Kent model key in Actions only. [Public posting](FEEDBACK.md#production-release) · [Issue triage](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/SETUP.md#github-issue-intake)
@@ -252,7 +256,7 @@ Before promoting anything, complete the [host and credential checklist](../deplo
 Open each promotion PR from `main` into `env-prod`. Inspect the entire change and have the owner merge the reviewed head. Verify the resulting tree, run and health before proceeding. A merge to `main` alone leaves production unchanged. [Main-first releases](MAINTENANCE.md#main-first-releases)
 
 1. **Existing apps.** Promote the expanded allowlists while the new ingress network is still absent from the gateway. Verify each app’s readiness and available disk space.
-2. **Infrastructure.** Confirm `DEPLOY_ENABLED=true` in Infrastructure and promote the [gateway](https://github.com/VanillaIceCube/infrastructure/blob/main/gateway/README.md#operations). Check the existing sites at the origin and public edge. A new app can be completely absent at this point. A partially attached app fails gateway readiness.
+2. **Infrastructure.** Confirm `GATEWAY_DEPLOY_ENABLED=true` in Infrastructure and promote the [gateway](https://github.com/VanillaIceCube/infrastructure/blob/main/gateway/README.md#operations). Check the existing sites at the origin and public edge. A new app can be completely absent at this point. A partially attached app fails gateway readiness.
 3. **Origin, then DNS.** Check the [new virtual host](../deploy/README.md#verify-the-origin-before-dns). Stop if another app answers. In Cloudflare, point the new hostname at the approved origin with proxying enabled and automatic TTL. Verify public DNS and HTTPS before launching the app. Plan for a brief unavailable response until its containers start.
 4. **New app.** Confirm the branch has no outstanding bootstrap run, enable Deploy and verify the destination and credentials. Promote the reviewed app. Watch the run through image publication, backup, migrations and readiness. Both the original and retrying actors must be the repository owner.
 5. **Acceptance.** Match the [deployment record](../deploy/README.md#github-deployment-records) to the promoted SHA, run attempt and running image digests. Verify the [live app and feedback form](../deploy/README.md#first-release-checks). If a check fails, hold dependent promotions and preserve the [recovery files](../deploy/README.md#recovery-after-a-failed-release).
