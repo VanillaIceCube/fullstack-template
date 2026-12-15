@@ -124,7 +124,7 @@ Open the owner's **Settings → Planning** and reuse the existing issue types an
 
 1. Match the sister apps’ automation labels, including `user-feedback`, `codeql`, `malware` and `vulnerability`. Link the repository to [JudeVerse project #14](https://github.com/users/VanillaIceCube/projects/14). Include it in the project description, README and issue search.
 2. Save the dedicated project-write credential as the repository Actions secret `JUDEVERSE_PROJECT_TOKEN`. The current user-owned project uses a classic token with the `project` scope from an account with write access. Follow [Infrastructure’s intake and rotation instructions](https://github.com/VanillaIceCube/infrastructure/blob/main/docs/SETUP.md#judeverse-project-intake).
-3. Once the caller is on `main`, open a setup issue as a user. Confirm **Triage Project** runs, the issue appears once on project #14 and both statuses read **Backlog**. Close and reopen the test issue to verify intake reuses its card. If the job is skipped, check the guard and event author before changing the token.
+3. Configure [Clerk Kent](#clerk-kent-issue-intake) even if public app feedback is disabled. Once the caller is on `main`, open a setup issue as a user. Confirm **Triage Project** runs, the issue appears once on project #14 and both statuses read **Backlog**. Close and reopen the test issue to verify intake reuses its card. If the job is skipped, check the guard and event author before changing the token.
 
 #### Recreate the Detailed Kanban View
 
@@ -162,9 +162,9 @@ Set the numeric App IDs under **Actions → Variables**. Create one restricted R
 
 If registering new Apps, set `OBI_WAN_REVIEWER_LOGIN`, `LINT_EASTWOOD_REVIEWER_LOGIN` and `ROBOCOP_REVIEWER_LOGIN` to their actual bot logins, including `[bot]`. Leave `AGENT_HUB_PUBLISH_REVIEWS` unset for a same-repository setup PR. Check all three preview summaries on the same head, then set it to `true`, rerun CI and verify a native review from each bot on that head. [AgentHub preview and cutover](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/MAINTENANCE.md#-preview-and-cutover)
 
-#### Clerk Kent feedback
+#### Clerk Kent issue intake
 
-Check the fourth GitHub App, Clerk Kent, for Issues read access across the search scope and write access where it posts or links issues. Review the signing credential’s installation scope with the owner. Configure these in **repository Actions** only, along with the project intake secret above. Keep production credentials out of Dependabot.
+Give Clerk Kent Issues read access across the search scope and write access where it posts or links issues. Review the signing credential’s installation scope with the owner. Configure these in **repository Actions** only, along with the project intake secret above. Keep production credentials out of Dependabot.
 
 | Feature | Actions variables | Actions secrets |
 | --- | --- | --- |
