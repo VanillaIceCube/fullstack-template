@@ -124,7 +124,7 @@ Open the owner's **Settings → Planning** and reuse the existing issue types an
 
 1. Match the sister apps’ automation labels, including `user-feedback`, `codeql`, `malware` and `vulnerability`. Link the repository to [JudeVerse project #14](https://github.com/users/VanillaIceCube/projects/14). Include it in the project description, README and issue search.
 2. Save the dedicated project-write credential as the repository Actions secret `JUDEVERSE_PROJECT_TOKEN`. The current user-owned project uses a classic token with the `project` scope from an account with write access. Follow [Infrastructure’s intake and rotation instructions](https://github.com/VanillaIceCube/infrastructure/blob/main/docs/SETUP.md#judeverse-project-intake).
-3. Once the caller is on `main`, open a setup issue as a user. Confirm **Triage Project** runs, the issue appears once on project #14 and both statuses read **Backlog**. Close and reopen the test issue to verify intake reuses its card. If the job is skipped, check the guard and event author before changing the token.
+3. Configure [Clerk Kent](#clerk-kent-issue-intake) even if public app feedback is disabled. Once the caller is on `main`, open a setup issue as a user. Confirm **Triage Project** runs, the issue appears once on project #14 and both statuses read **Backlog**. Close and reopen the test issue to verify intake reuses its card. If the job is skipped, check the guard and event author before changing the token.
 
 #### Recreate the Detailed Kanban View
 
@@ -160,18 +160,22 @@ Create an OpenAI project for the app’s automation. Confirm the spending limit 
 
 Set the numeric App IDs under **Actions → Variables**. Create one restricted Responses API key per reviewer in the new project. Check model access and Obi-Wan’s web search for major upgrades. Obtain the matching multiline App PEMs through the approved credential store. Save all six secrets by the same names in **Actions** and **Dependabot** and rotate them together. Verify names and access without printing values. [Dependabot workflow credentials](https://docs.github.com/en/code-security/reference/supply-chain-security/troubleshoot-dependabot/dependabot-on-actions)
 
-If registering new Apps, set `OBI_WAN_REVIEWER_LOGIN`, `LINT_EASTWOOD_REVIEWER_LOGIN` and `ROBOCOP_REVIEWER_LOGIN` to their actual bot logins, including `[bot]`. Leave `AGENT_HUB_PUBLISH_REVIEWS` unset for a same-repository setup PR. Check all three preview summaries on the same head, then set it to `true`, rerun CI and verify a native review from each bot on that head. [AgentHub preview and cutover](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/MAINTENANCE.md#-preview-and-cutover)
+If registering new Apps, set `OBI_WAN_REVIEWER_LOGIN`, `LINT_EASTWOOD_REVIEWER_LOGIN` and `ROBOCOP_REVIEWER_LOGIN` to their actual bot logins, including `[bot]`. Leave `AGENT_HUB_REVIEW_PUBLISHING_ENABLED` unset for a same-repository setup PR. Check all three preview summaries on the same head, then set it to `true`, rerun CI and verify a native review from each bot on that head. [AgentHub preview and cutover](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/MAINTENANCE.md#-preview-and-cutover)
 
-#### Clerk Kent feedback
+#### Agent switches
 
-Check the fourth GitHub App, Clerk Kent, for Issues read access across the search scope and write access where it posts or links issues. Review the signing credential’s installation scope with the owner. Configure these in **repository Actions** only, along with the project intake secret above. Keep production credentials out of Dependabot.
+Set `AGENT_HUB_REVIEW_PUBLISHING_ENABLED=true` to post PR reviews and `AGENT_HUB_SECURITY_TRIAGE_ENABLED=true` to maintain alert tickets. Enable Clerk Kent with `AGENT_HUB_ISSUE_TRIAGE_ENABLED=true` after configuring access and retiring any Django feedback worker. [Agent switches](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/SETUP.md#agent-switches)
+
+#### Clerk Kent issue intake
+
+Give Clerk Kent Issues read access across the search scope and write access where it posts or links issues. Review the signing credential’s installation scope with the owner. Configure these in **repository Actions** only, along with the project intake secret above. Keep production credentials out of Dependabot.
 
 | Feature | Actions variables | Actions secrets |
 | --- | --- | --- |
-| Public reporting | `CLERK_KENT_APP_ID`, `DJANGO_FEEDBACK_PUBLIC_ENABLED=1` | `CLERK_KENT_PRIVATE_KEY` (multiline PEM) |
-| Worker triage | Same App ID, `FEEDBACK_TRIAGE_ENABLED=1` | Same PEM and a fourth restricted Responses key, `CLERK_KENT_OPENAI_API_KEY`, for this app |
+| Public reporting | `CLERK_KENT_APP_ID`, `DJANGO_PUBLIC_FEEDBACK_ENABLED=true` | `CLERK_KENT_PRIVATE_KEY` (multiline PEM) |
+| Issue triage | `CLERK_KENT_APP_ID`, `OPENAI_REVIEWERS_PROJECT_ID` | `CLERK_KENT_PRIVATE_KEY` and a dedicated `CLERK_KENT_OPENAI_API_KEY` in this repo’s reviewer project |
 
-Both switches default to off and take effect on deployment. A manually opened issue exercises project intake. Clerk Kent’s worker processes app and MCP submissions with a feedback receipt. [Posting and triage](FEEDBACK.md#production-release) · [GitHub App permissions](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/SETUP.md#clerk-kent-feedback)
+Public posting defaults to off. Keep the Clerk Kent model key in Actions only. [Public posting](FEEDBACK.md#production-release) · [Issue triage](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/SETUP.md#github-issue-intake)
 
 ### Register the app across JudeVerse
 
@@ -181,7 +185,7 @@ Track the following changes with the owning repositories. The [Mera onboarding t
 | --- | --- |
 | AgentHub | Add the slug to the [issue skill roster](https://github.com/VanillaIceCube/agent-hub/blob/main/.agents/skills/manage-judeverse-issues/SKILL.md). Check audit, work, parity, merge and deploy instructions for fixed lists. After merge, verify the [installed skills](https://github.com/VanillaIceCube/agent-hub/blob/main/.agents/skills/README.md) resolve to the updated versions and a numbered workspace includes the new checkout. |
 | Infrastructure | Register the application profile in [plan-required-checks.js](https://github.com/VanillaIceCube/infrastructure/blob/main/.github/scripts/plan-required-checks.js) and the exact repository in [validate-workflows.js](https://github.com/VanillaIceCube/infrastructure/blob/main/.github/scripts/validate-workflows.js) for the deployment reporter’s initial `deployments: write` grant. Extend both tests. An unknown repo must still fail. |
-| Template and every app | Add the slug to the default `FEEDBACK_SEARCH_REPOS` in [settings.py](../backend/config/settings.py) and the companion apps in [triage.py](../backend/apps/feedback/triage.py). Check deployed overrides. Test matching reports in both directions while keeping product work in its app. [Feedback tests and expected links](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/SETUP.md#app-repository-settings) |
+| Clerk Kent | Add the app to the [Agent Hub repository list](https://github.com/VanillaIceCube/agent-hub/blob/main/agents/shared/core/scripts/judeverse.js) and install the GitHub App. Verify related issues in both directions. [Intake setup](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/SETUP.md#github-issue-intake) |
 | Maintainers | Update the README, AGENTS.md and guides that enumerate apps in each repo. Add the app to the **Daily GitHub Maintenance** task’s audit, label handling, cross-repo search and totals. Read back the saved scope and preserve its schedule. |
 
 <a id="-branch-protection"></a>
@@ -212,7 +216,7 @@ From the application root, use a sibling Infrastructure checkout on the reviewed
 ```sh
 npm ci --prefix ../infrastructure/.github --ignore-scripts --no-audit --no-fund
 node ../infrastructure/.github/scripts/validate-workflows.js --audit
-node --test ../infrastructure/.github/tests/integration/ci-orchestrator.test.js ../infrastructure/.github/tests/integration/uv-bootstrap.test.js
+node ../infrastructure/.github/scripts/run-automation-tests.js
 node ../infrastructure/.github/scripts/validate-repository.js
 python deploy/production/build_bundle.py --check-parity
 ```
@@ -239,7 +243,7 @@ Agree on the public hostname, host operator, deployment account, app directory a
 
 | Where | Change to review on `main` |
 | --- | --- |
-| Infrastructure | Reserve a non-overlapping ingress subnet and fixed gateway IP. Add the network to [Compose](https://github.com/VanillaIceCube/infrastructure/blob/main/compose.yml), the hostname and upstreams to [Nginx](https://github.com/VanillaIceCube/infrastructure/tree/main/gateway/nginx/vhosts), and the expected membership, addresses, virtual hosts and readiness mapping to [the host and release checks](https://github.com/VanillaIceCube/infrastructure/tree/main/gateway/scripts). Exercise TLS, routing and forwarded headers in the [gateway tests](https://github.com/VanillaIceCube/infrastructure/blob/main/.github/tests/integration/gateway.test.js). |
+| Infrastructure | Reserve a non-overlapping ingress subnet and fixed gateway IP. Add the network to [Compose](https://github.com/VanillaIceCube/infrastructure/blob/main/compose.yml), the hostname and upstreams to [Nginx](https://github.com/VanillaIceCube/infrastructure/tree/main/gateway/nginx/vhosts), and the expected membership, addresses, virtual hosts and readiness mapping to [the host and release checks](https://github.com/VanillaIceCube/infrastructure/tree/main/gateway/scripts). Exercise TLS, routing and forwarded headers in the [gateway tests](https://github.com/VanillaIceCube/infrastructure/blob/main/gateway/tests/integration/routing.test.js). |
 | New app | Align the domain, Django origins, same-origin frontend, feedback repository and probes in [app.json](../deploy/production/app.json). Match the ingress and separate egress networks in Compose. Pin the gateway IP in `gateway.addresses`, `backend_required_env` and `environment.fixed.DJANGO_TRUSTED_PROXY_IPS`. Keep backend ports unpublished. Update the [connector URLs](../backend/apps/mcp/chatgpt/) and review issuer, resource and client registration before [enabling MCP](../deploy/README.md#production-mcp). |
 | Every hosted app | Include the new route in each `gateway.allowed_networks` list. The list describes all networks the shared proxy may join. Each app’s own services stay on their declared networks. [Mera’s network example](https://github.com/VanillaIceCube/mera-mera-no-mi-chest/pull/7) |
 
@@ -252,9 +256,9 @@ Before promoting anything, complete the [host and credential checklist](../deplo
 Open each promotion PR from `main` into `env-prod`. Inspect the entire change and have the owner merge the reviewed head. Verify the resulting tree, run and health before proceeding. A merge to `main` alone leaves production unchanged. [Main-first releases](MAINTENANCE.md#main-first-releases)
 
 1. **Existing apps.** Promote the expanded allowlists while the new ingress network is still absent from the gateway. Verify each app’s readiness and available disk space.
-2. **Infrastructure.** Confirm `DEPLOY_ENABLED=true` in Infrastructure and promote the [gateway](https://github.com/VanillaIceCube/infrastructure/blob/main/gateway/README.md#operations). Check the existing sites at the origin and public edge. A new app can be completely absent at this point. A partially attached app fails gateway readiness.
+2. **Infrastructure.** Confirm `GATEWAY_DEPLOY_ENABLED=true` in Infrastructure and promote the [gateway](https://github.com/VanillaIceCube/infrastructure/blob/main/gateway/README.md#operations). Check the existing sites at the origin and public edge. A new app can be completely absent at this point. A partially attached app fails gateway readiness.
 3. **Origin, then DNS.** Check the [new virtual host](../deploy/README.md#verify-the-origin-before-dns). Stop if another app answers. In Cloudflare, point the new hostname at the approved origin with proxying enabled and automatic TTL. Verify public DNS and HTTPS before launching the app. Plan for a brief unavailable response until its containers start.
-4. **New app.** Confirm the branch has no outstanding bootstrap run, enable Deploy and verify the destination and credentials. Promote the reviewed app. Watch the run through image publication, backup, migrations, readiness and worker startup. Both the original and retrying actors must be the repository owner.
-5. **Acceptance.** Match the [deployment record](../deploy/README.md#github-deployment-records) to the promoted SHA, run attempt and running image digests. Verify the [live app and feedback worker](../deploy/README.md#first-release-checks). If a check fails, hold dependent promotions and preserve the [recovery files](../deploy/README.md#recovery-after-a-failed-release).
+4. **New app.** Confirm the branch has no outstanding bootstrap run, enable Deploy and verify the destination and credentials. Promote the reviewed app. Watch the run through image publication, backup, migrations and readiness. Both the original and retrying actors must be the repository owner.
+5. **Acceptance.** Match the [deployment record](../deploy/README.md#github-deployment-records) to the promoted SHA, run attempt and running image digests. Verify the [live app and feedback form](../deploy/README.md#first-release-checks). If a check fails, hold dependent promotions and preserve the [recovery files](../deploy/README.md#recovery-after-a-failed-release).
 
 Mera’s launch promoted [Notoli](https://github.com/VanillaIceCube/notoli/pull/1235) and [MacroMapper](https://github.com/VanillaIceCube/macromapper/pull/598) first, then [Infrastructure](https://github.com/VanillaIceCube/infrastructure/pull/251) and finally [Mera](https://github.com/VanillaIceCube/mera-mera-no-mi-chest/pull/8).
