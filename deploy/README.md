@@ -179,13 +179,11 @@ flowchart TD
     promote["Owner promotes reviewed source to env-prod"] --> build["Verify shared files against Infrastructure main, build images and record digests"]
     build --> upload["Verify the SSH host key and upload the private bundle"]
     upload --> preflight["Validate the bundle, host and networks, then pull images by digest"]
-    preflight --> backup["Stop the worker and web services, then verify the database and container backup"]
+    preflight --> backup["Stop both web services, then verify the database and container backup"]
     backup --> migrate["Run Django deployment checks and migrations"]
     migrate --> start{"Do both services start and pass network and readiness checks?"}
-    start -->|Yes| worker{"Does the enabled host worker start, or is triage disabled?"}
-    worker -->|Yes| accept["Accept the release"]
-    worker -->|No| stop
-    start -->|No| stop["Disarm the worker, stop both web services and fail the release"]
+    start -->|Yes| accept["Accept the release"]
+    start -->|No| stop["Stop both web services and fail the release"]
 ```
 
 The launcher checks the backend directly and exercises the public routes. A failed startup or exhausted readiness check takes this app offline. The gateway and other apps continue serving.
@@ -199,9 +197,9 @@ The template includes a caller for Infrastructure's reusable deployment reportin
 Get the host operator’s approval for the destination, account privileges, keys and provisioning. Check these items before the first promotion.
 
 1. **Host access.** Verify the SSH host key fingerprint independently. Use a dedicated Ed25519 client key named `<slug>-actions`. Authorize its public key for the approved deployment account, disable forwarding and interactive terminals, and test noninteractive login. A key on a shared root account still grants host-wide command access. Confirm the client fingerprint, store the private key only in the app’s `DEPLOY_SSH_KEY` Actions secret and remove temporary copies. Leave existing keys intact.
-2. **Storage and locks.** Check Docker, Python 3, GHCR pull access and free space for new images, the worker environment and backups. Give the deployment identity a private absolute `DEPLOY_PATH` and `incoming/` directory (0700). Under `/var/lib/jude-deploy-locks` (0700), preserve the shared `maintenance.lock` and provision `<app>.lock` using the `app` value from the manifest (both 0600).
+2. **Storage and locks.** Check Docker, Python 3, GHCR pull access and free space for new images and backups. Give the deployment identity a private absolute `DEPLOY_PATH` and `incoming/` directory (0700). Under `/var/lib/jude-deploy-locks` (0700), preserve the shared `maintenance.lock` and provision `<app>.lock` using the `app` value from the manifest (both 0600).
 3. **Database.** Check `$DEPLOY_PATH/db.sqlite3` and `$DEPLOY_PATH/sqlite/db.sqlite3`. Preserve existing data and journals. Stop if both databases exist. For a fresh app with neither path present, initialize a private database at the first path as the deployment user. Run [`VACUUM`](https://www.sqlite.org/lang_vacuum.html) on the new database, verify its size is nonzero and check that `PRAGMA integrity_check` returns `ok`. A zero-byte file fails preflight. The launcher backs up the first database and moves it to the second path before migration.
-4. **Networks.** Provision both external networks declared in [production Compose](production/compose.yml). Compare subnets with the live host. The example ingress subnet is already in use on the shared host. Keep egress separate from the gateway. Check the [gateway prerequisites](https://github.com/VanillaIceCube/infrastructure/blob/main/gateway/README.md#host-preparation) and [worker prerequisites](#production-feedback-worker) before activation.
+4. **Networks.** Provision both external networks declared in [production Compose](production/compose.yml). Compare subnets with the live host. The example ingress subnet is already in use on the shared host. Keep egress separate from the gateway. Check the [gateway prerequisites](https://github.com/VanillaIceCube/infrastructure/blob/main/gateway/README.md#host-preparation) before activation.
 5. **Repository settings.** Fill in the [Actions inputs](#production-configuration) below. Generate a new Django signing key. For Resend, verify the sender domain and use an app-specific sending-only key restricted to that domain. Confirm the sender and backend together. The workflow uses its job token to publish to GHCR. Check that the host can pull both images by digest during activation.
 
 The workflow executes this command on the host with its unique incoming bundle.
@@ -213,7 +211,7 @@ python3 "$DEPLOY_PATH/incoming/$RELEASE_ID/release.py" \
 
 ### Production configuration
 
-Set the services, domain, networks, database and readiness probes in [app.json](production/app.json). [compose.yml](production/compose.yml) defines the containers. The release workflow resolves Infrastructure's `main` once per check and compares the launcher, workers, builder, tests and rendered workflow with that revision. Add app-specific Actions inputs under `workflow.extra_env`.
+Set the services, domain, networks, database and readiness probes in [app.json](production/app.json). [compose.yml](production/compose.yml) defines the containers. The release workflow resolves Infrastructure's `main` once per check and compares the launcher, builder, tests and rendered workflow with that revision. Add app-specific Actions inputs under `workflow.extra_env`.
 
 Gateway preflight requires every network in `gateway.networks` and rejects unknown attachments. Include the app’s own routes and permitted companion networks in `gateway.allowed_networks`. An approved companion network may be absent.
 
@@ -240,11 +238,11 @@ Django ignores forwarded host metadata.
 
 MCP is disabled in the template production profile. A derived app must choose its own public origin, trusted gateway peer, credentials, readiness checks, and authorization scopes before enabling it. Client registration, owner consent, and plugin installation are separate from a launch. See the [app MCP guide](../backend/apps/mcp/README.md).
 
-### Production feedback worker
+### Public feedback and SQLite
 
-The first release with directory-backed SQLite moves the existing database to `$DEPLOY_PATH/sqlite/db.sqlite3` after stopping writers and verifying its backup. Production settings point Django to `/data/db.sqlite3` inside the web container. The host worker opens the same directory and journals.
+The first release with directory-backed SQLite moves the existing database to `$DEPLOY_PATH/sqlite/db.sqlite3` after stopping writers and verifying its backup. Production settings point Django to `/data/db.sqlite3` inside the web container.
 
-Before enabling triage, provision the deployment identity’s systemd user manager with login linger, read/write access to SQLite and access to the locked Python dependencies. The launcher prepares a host virtual environment from the reviewed backend image, stops the previous worker before backup, and starts the selected version after the web readiness checks pass. Keep the active release and its environment available across restarts. [Host worker setup](https://github.com/VanillaIceCube/infrastructure/blob/main/deploy/README.md#host-feedback-worker) · [Feedback configuration](../docs/FEEDBACK.md#automatic-triage)
+On upgrades, [retire the old feedback service](https://github.com/VanillaIceCube/infrastructure/blob/main/deploy/README.md#retire-the-feedback-service) before migration. The app publishes directly with the [GitHub App credentials](../docs/FEEDBACK.md#production-release).
 
 ## 🧪 Verification and recovery
 
@@ -288,8 +286,8 @@ Verify the certificate covers the hostname. Check the active Nginx `server_name`
 ### First release checks
 
 - Confirm Django deployment checks and migrations succeeded. Check `/` for the new app’s HTML and `/api/notifications/` for an unauthenticated JSON 401 at the origin and public edge. Verify the direct backend probe, sign in and exercise an app-specific request. Recheck the existing sites and [gateway topology](https://github.com/VanillaIceCube/infrastructure/blob/main/gateway/README.md#checks).
-- If posting is enabled, check the signed-in response from `/api/feedback/public/config/` for the right repository. With permission, submit a public test through the app. Check the returned issue URL and find the same issue on the Feedback Board. With triage enabled, check `systemctl --user status jude-<app>-feedback.service` as the deployment identity. Verify the saved triage result and the issue’s Type, Priority, Domain and Size. [Recover a stalled submission](../docs/FEEDBACK.md#run-and-recover-the-worker)
-- Record the release evidence and free space. Retain the current and previous healthy images per service when available. Keep private backups, database snapshots and the active worker environment under their own retention policy. Recheck health after [image rotation](https://github.com/VanillaIceCube/agent-hub/blob/main/.agents/skills/deploy-judeverse-issues/SKILL.md#rotate-images-and-close-tickets).
+- If posting is enabled, check the signed-in response from `/api/feedback/public/config/` for the right repository. With permission, submit a public test through the app. Check the returned issue URL and find the same issue on the Feedback Board. Verify the separate Agent Hub run filled Type, Priority, Domain and Size.
+- Record the release evidence and free space. Retain the current and previous healthy images per service when available. Keep private backups and database snapshots under their own retention policy. Recheck health after [image rotation](https://github.com/VanillaIceCube/agent-hub/blob/main/.agents/skills/deploy-judeverse-issues/SKILL.md#rotate-images-and-close-tickets).
 
 ### Recovery after a failed release
 

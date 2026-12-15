@@ -112,7 +112,7 @@ Keep the backend on a private network. Set `DJANGO_TRUSTED_PROXY_IPS` to the rev
 
 ## 🧰 Application tools
 
-`get_feedback_board` uses the baseline grant to return the configured public GitHub board. When publishing is disabled, its repository and URL are null. To use `post_feedback`, grant `fullstacktemplate:feedback` and confirm the user wants the exact description posted publicly. Pass the discovered repository, kind, description and a new submission UUID. Reuse the same UUID and arguments on retry. The tool returns the issue number and URL. Both the form and MCP share a ten-submission hourly limit per account.
+`get_feedback_board` uses the baseline grant to return the configured public GitHub board. When publishing is disabled, its repository and URL are null. To use `post_feedback`, grant `fullstacktemplate:feedback` and confirm the user wants the exact description posted publicly. Pass the discovered repository, kind and description. Each call creates a new issue. If the response is lost, check GitHub before calling again. The tool returns the issue number and URL. Both the form and MCP share a ten-submission hourly limit per account.
 
 `connection_status` checks the baseline `fullstacktemplate:connect` grant. Both `get_settings` and `update_settings` additionally require consent to `fullstacktemplate:settings`. Both accept zero arguments and return `{}` while the template defines no preference fields. An explicit update saves the connected user's settings record. Repeating it is safe. These tools share the account service with the [REST endpoint](../../README.md#account-settings-api).
 
