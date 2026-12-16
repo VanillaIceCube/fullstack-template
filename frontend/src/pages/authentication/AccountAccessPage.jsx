@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useSearchParams, Link } from 'react-router';
-import { Alert, Box, Button, TextField } from '@mui/material';
-import AuthForm from '../../components/app-core/AuthForm';
+import { Alert, Box, Button } from '@mui/material';
+import AuthForm, { AuthField } from '../../components/app-core/AuthForm';
 import ShowcasePageShell from '../../components/app/ShowcasePageShell';
 
 const screens = {
@@ -74,8 +74,7 @@ export default function AccountAccessPage() {
         {current.fields.map((label) => {
           const password = label.toLowerCase().includes('password');
           return (
-            <TextField
-              fullWidth
+            <AuthField
               key={label}
               label={label}
               type={password ? 'password' : 'text'}

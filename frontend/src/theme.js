@@ -55,6 +55,25 @@ export default createTheme({
         },
       },
     },
+    MuiDialog: {
+      styleOverrides: {
+        paper: {
+          '&.app-dialog': {
+            ...overlay,
+            '--rule': 'var(--divider)',
+            '--inset': 'var(--page-background)',
+            '--gutter': 'clamp(12px, 3.8vw, 22px)',
+            boxSizing: 'border-box',
+            width: 'min(500px, calc(100% - 24px))',
+            maxWidth: 'none',
+            maxHeight: 'calc(100dvh - 24px)',
+            margin: 12,
+            backgroundColor: 'var(--surface-background)',
+            color: 'var(--surface-text)',
+          },
+        },
+      },
+    },
     MuiButton: {
       defaultProps: { disableElevation: true },
       styleOverrides: { root: { minHeight: 44 } },

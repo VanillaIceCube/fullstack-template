@@ -35,6 +35,14 @@ describe('AppSnackbar', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Copied!');
   });
 
+  test('keeps a confirmation visible when the page rerenders', async () => {
+    const user = userEvent.setup();
+    const { rerender } = renderWithProviders(<Save />);
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    rerender(<Save />);
+    expect(screen.getByRole('alert')).toHaveTextContent('Saved!');
+  });
+
   test('restarts the timer for repeated confirmations and hides them on account change', () => {
     vi.useFakeTimers();
     try {
