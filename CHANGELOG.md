@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## 2026-12-16
+
+### Added
+
+- The Status messages example shows how to keep a confirmation and its close button accessible while a dialog stays open.
+
 ## 2026-12-15
 
 ### Changed
