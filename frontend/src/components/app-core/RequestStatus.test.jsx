@@ -6,6 +6,7 @@ import RequestStatus from './RequestStatus';
 test('announces a pending request without offering a second request', () => {
   renderWithProviders(<RequestStatus>Loading items…</RequestStatus>);
   expect(screen.getByRole('status')).toHaveTextContent('Loading items…');
+  expect(screen.getByRole('status')).toHaveStyle({ alignItems: 'center' });
   expect(screen.queryByRole('button')).not.toBeInTheDocument();
 });
 

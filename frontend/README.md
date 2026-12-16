@@ -19,6 +19,8 @@ Start with the entry points below. The architecture guide covers folder ownershi
 
 Show progress and actionable errors inline with [RequestStatus](src/components/app-core/RequestStatus.jsx). Keep the failed item visible and retry the action the user chose. Use [useSnackbar](src/components/app-core/AppSnackbar.jsx) for brief confirmations after success. Repeating an action restarts the timer. Check the current session before showing an asynchronous result. If a dialog or drawer stays open, call `useSnackbarState()` and render its `snackbar` inside that surface so screen readers and keyboard users can reach the confirmation.
 
+Pass a button to the `action` prop of `AppSnackbar` to replace the default close button. With `duration={null}`, the message stays open until the caller dismisses it. Clicking the action does not call `onClose`. For Undo, restore the item and clear the removal state so the snackbar disappears.
+
 Use [AuthField](src/components/app-core/AuthForm.jsx) for sign-in, registration and password recovery. Feedback uses three buttons with a single selected type. Settings and feedback share the `app-dialog` paper styles in the theme.
 
 The signed-in drawer includes an explicitly public GitHub feedback form when enabled. See the [configuration and staff review guide](../docs/FEEDBACK.md).

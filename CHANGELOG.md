@@ -6,12 +6,18 @@ All notable changes to this project are documented in this file.
 
 ### Added
 
+- AppSnackbar accepts an optional action button, such as Undo.
 - The Status messages example shows how to keep a confirmation and its close button accessible while a dialog stays open.
+
+### Fixed
+
+- Loading indicators line up with their labels, Retry sits beside the settings error, and the navigation close button has a 44 px target.
 
 ### Changed
 
+- Settings and Send feedback use the same header spacing and icon treatment.
 - Sign-in, registration and password recovery forms sit in the center of the screen when space allows.
-- Choose General, Bug or Feature directly in Send feedback. Settings and feedback now share the same dialog layout.
+- Choose General, Bug or Feature directly in Send feedback.
 
 ## 2026-12-15
 
