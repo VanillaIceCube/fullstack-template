@@ -153,7 +153,7 @@ To connect ChatGPT, use a publicly reachable HTTPS origin or tunnel. Match the i
 
 Build from the `backend/` and `frontend/` contexts. Each Dockerfile in their `docker/` subdirectories has a matching `.dockerignore` whose paths are relative to the context. Update the production and development image digests together and verify them with a disposable build. When updating uv, verify its wheel hashes for every platform in the pinned Python image. [Backend Dockerfiles](../backend/docker/) · [Frontend Dockerfiles](../frontend/docker/)
 
-Restart the backend after changing `uv.lock`. The development container runs `uv run --locked` against `/opt/venv`, outside the source mount. Development uses Uvicorn. Production selects Uvicorn when MCP is enabled and Gunicorn when it is disabled.
+Restart the backend after changing `uv.lock`. The development container runs `uv run --locked` against `/opt/venv`, outside the source mount. Development and production both run Uvicorn. Production uses one ASGI worker. `DJANGO_MCP_ENABLED` controls the connector routes and OAuth setup independently of server startup. Keep `--no-proxy-headers` so only the application validates the gateway against `DJANGO_TRUSTED_PROXY_IPS`.
 
 After changing `package-lock.json`, refresh the development stack’s `frontend_node_modules` volume and restart Vite:
 
@@ -228,11 +228,10 @@ Production disables debug, sets explicit hosts and origins, mounts the private S
 Template domain: `app.example.com`; Compose services: `backend` / `frontend`;
 container/image names: `fullstacktemplate-backend` / `fullstacktemplate-frontend`.
 Its example networks are `fullstacktemplate-ingress` and
-`fullstacktemplate_default`. Review real domain, networks and exact proxy trust
-before activation. The disabled production policy does not set an MCP issuer or
-trusted-peer override. The gateway must overwrite forwarded scheme/client data
-and pass the canonical Host within a reviewed restricted backend boundary;
-Django ignores forwarded host metadata.
+`fullstacktemplate_default`. The example trusts no proxy by default. Before activation,
+[pin the gateway IP](../docs/SETUP.md) even when MCP is disabled. The gateway
+must overwrite the forwarded scheme and client address and pass the canonical
+Host. Django ignores forwarded host metadata.
 
 ### Production MCP
 
