@@ -1,6 +1,10 @@
-import { Box, Button, Stack, Typography } from '@mui/material';
+import { Box, Button, Stack, TextField, Typography } from '@mui/material';
 import { Link as RouterLink } from 'react-router';
 import styles from './AuthForm.module.css';
+
+export function AuthField(props) {
+  return <TextField fullWidth variant="outlined" {...props} />;
+}
 
 export function AuthLink({ to, children }) {
   return (
