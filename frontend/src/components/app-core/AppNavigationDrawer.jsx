@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import NavigationDrawerFooter from './NavigationDrawerFooter';
 import GestureDrawer from './GestureDrawer';
 import LockIcon from '@mui/icons-material/LockOutlined';
@@ -54,6 +55,7 @@ const groups = [
 ];
 
 export default function AppNavigationDrawer({ open, setOpen, onOpenSettings, drawerGestureRef }) {
+  const [lastIssue, setLastIssue] = useState(null);
   const { accessToken } = useSession();
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   return (
@@ -115,7 +117,16 @@ export default function AppNavigationDrawer({ open, setOpen, onOpenSettings, dra
             </List>
           ))}
         </Box>
-        {accessToken && <NavigationDrawerFooter onOpenSettings={onOpenSettings} />}
+        {accessToken && (
+          <NavigationDrawerFooter
+            onOpenSettings={onOpenSettings}
+            lastIssue={lastIssue}
+            onPosted={(url) => {
+              setLastIssue(url);
+              setOpen(false);
+            }}
+          />
+        )}
       </Box>
     </GestureDrawer>
   );

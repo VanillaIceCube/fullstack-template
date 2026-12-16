@@ -9,7 +9,7 @@ test('walks through recovery without touching the current session or sending req
   sessionStorage.setItem('accessToken', 'current');
   renderWithProviders(<AccountAccessPage />);
   await user.click(screen.getByRole('button', { name: 'Recover password' }));
-  await user.click(screen.getByRole('button', { name: 'Send Reset Link' }));
+  await user.click(screen.getByRole('button', { name: 'Send reset link' }));
   expect(screen.getByRole('link', { name: 'Preview the email' })).toHaveAttribute(
     'href',
     '/services/email',
