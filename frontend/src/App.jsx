@@ -1,16 +1,15 @@
-import { getSessionVersion } from './services/authentication/sessionState';
 import { sendSampleNotification } from './services/notifications/notificationApiClient';
 import useSession, { useSessionGuard } from './hooks/authentication/useSession';
 import RouteContent from './components/app-core/RouteContent';
 import { CssBaseline, ThemeProvider } from '@mui/material';
 import appTheme from './theme';
-import { lazy, use, useCallback, useRef, useState } from 'react';
+import { lazy, use, useRef, useState } from 'react';
 import { BrowserRouter as Router, Navigate, Route, Routes, useMatch } from 'react-router';
 import AppHeader from './components/app-core/AppHeader';
 import AppNavigationDrawer from './components/app-core/AppNavigationDrawer';
 import SettingsDialog from './components/app-core/SettingsDialog';
 import AppSettings from './components/app/AppSettings';
-import AppSnackbar from './components/app-core/AppSnackbar';
+import { SnackbarProvider, useSnackbar } from './components/app-core/AppSnackbar';
 import AuthenticatedRoute from './components/app-core/AuthenticatedRoute';
 import McpRouteGuard, {
   McpAvailabilityContext,
@@ -36,7 +35,8 @@ const OAuthConsent = lazy(() =>
   import('./pages/connections/Connections').then((module) => ({ default: module.OAuthConsent })),
 );
 
-function ApplicationSession({ showSnackbar }) {
+function ApplicationSession() {
+  const { showSnackbar } = useSnackbar();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const drawerGestureRef = useRef(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -186,26 +186,16 @@ function ApplicationSession({ showSnackbar }) {
 
 export default function App() {
   const { version, accessToken } = useSession();
-  const [snackbar, setSnackbar] = useState({ open: false, severity: 'info', message: '', version });
-  const showSnackbar = useCallback((severity, message) => {
-    setSnackbar({ open: true, severity, message, version: getSessionVersion() });
-  }, []);
   return (
     <ThemeProvider theme={appTheme}>
       <CssBaseline />
-      <Router basename={import.meta.env.BASE_URL}>
-        <McpAvailabilityProvider signedIn={Boolean(accessToken)}>
-          <ApplicationSession key={version} showSnackbar={showSnackbar} />
-        </McpAvailabilityProvider>
-      </Router>
-      <AppSnackbar
-        open={snackbar.open && snackbar.version === version}
-        severity={snackbar.severity}
-        message={snackbar.message}
-        onClose={(_event, reason) => {
-          if (reason !== 'clickaway') setSnackbar((current) => ({ ...current, open: false }));
-        }}
-      />
+      <SnackbarProvider>
+        <Router basename={import.meta.env.BASE_URL}>
+          <McpAvailabilityProvider signedIn={Boolean(accessToken)}>
+            <ApplicationSession key={version} />
+          </McpAvailabilityProvider>
+        </Router>
+      </SnackbarProvider>
     </ThemeProvider>
   );
 }

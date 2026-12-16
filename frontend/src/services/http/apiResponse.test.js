@@ -25,13 +25,13 @@ describe('apiResponse', () => {
   });
 
   test('formats network, validation, and fallback auth messages', () => {
-    expect(formatAuthErrorMessage(new TypeError('Failed to fetch'), 'Login failed.')).toBe(
+    expect(formatAuthErrorMessage(new TypeError('Failed to fetch'), 'Sign-in failed.')).toBe(
       'Network error.',
     );
-    expect(formatAuthErrorMessage(new Error('Invalid credentials.'), 'Login failed.')).toBe(
+    expect(formatAuthErrorMessage(new Error('Invalid credentials.'), 'Sign-in failed.')).toBe(
       'Invalid credentials.',
     );
-    expect(formatAuthErrorMessage(null, 'Login failed.')).toBe('Login failed.');
+    expect(formatAuthErrorMessage(null, 'Sign-in failed.')).toBe('Sign-in failed.');
   });
 
   describe('safeReadJson', () => {

@@ -1,3 +1,5 @@
+import RequestStatus from '../../components/app-core/RequestStatus';
+import { useSnackbar } from '../../components/app-core/AppSnackbar';
 import ArrowBack from '@mui/icons-material/ArrowBack';
 import { McpAvailabilityContext } from '../../components/app-core/McpAvailability';
 import ConnectedAppRow from '../../components/app/ConnectedAppRow';
@@ -98,7 +100,7 @@ function OAuthConnectionConsent() {
   return (
     <ConnectionSurface title="Connect this application">
       {error && <Alert severity="error">{error}</Alert>}
-      {!consent && !error && <Typography role="status">Loading permissions…</Typography>}
+      {!consent && !error && <RequestStatus>Loading permissions…</RequestStatus>}
       {consent && (
         <>
           <Typography variant="h6">{consent.application.name}</Typography>
@@ -174,7 +176,7 @@ function ActionApproval({ reference, search }) {
           {error && (
             <Alert severity="error">{error} Reload this page to review the current action.</Alert>
           )}
-          {!data && !error && <Typography role="status">Loading action...</Typography>}
+          {!data && !error && <RequestStatus>Loading action…</RequestStatus>}
           {approval && (
             <>
               <Typography>Action: {approval.action}</Typography>
@@ -296,6 +298,7 @@ export default function ConnectedApps({ gesturesEnabled, onOpenDrawer, drawerGes
 
 function LiveConnections({ gesturesEnabled, onOpenDrawer, drawerGestureRef }) {
   const isCurrentSession = useSessionGuard();
+  const { showSnackbar, hideSnackbar } = useSnackbar();
   const [applications, setApplications] = useState(null);
   const [error, setError] = useState('');
   const [revoking, setRevoking] = useState(null);
@@ -335,12 +338,14 @@ function LiveConnections({ gesturesEnabled, onOpenDrawer, drawerGestureRef }) {
 
   const revoke = async (id) => {
     if (!isCurrentSession()) return;
+    hideSnackbar();
     setRevoking(id);
     setError('');
     try {
       await revokeConnection(id);
       if (!isCurrentSession()) return;
       setApplications((apps) => apps.filter((app) => app.id !== id));
+      showSnackbar('success', 'App disconnected.');
     } catch (err) {
       if (!isCurrentSession()) return;
       setError(err.message);
@@ -356,9 +361,13 @@ function LiveConnections({ gesturesEnabled, onOpenDrawer, drawerGestureRef }) {
       gestureRef={gestureRef}
       refreshIndicator={<PullToRefreshIndicator {...pull} />}
     >
-      {error && <Alert severity="error">{error}</Alert>}
+      {error && (
+        <RequestStatus error onRetry={applications ? undefined : refreshApplications}>
+          {error}
+        </RequestStatus>
+      )}
       {!applications && loading && !pull.isRefreshing && (
-        <Typography role="status">Loading connected apps…</Typography>
+        <RequestStatus>Loading connected apps…</RequestStatus>
       )}
       {applications?.length === 0 && (
         <Box>

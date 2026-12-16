@@ -7,30 +7,30 @@ import ShowcasePageShell from '../../components/app/ShowcasePageShell';
 const screens = {
   login: {
     label: 'Sign in',
-    title: 'Login',
-    action: 'Login',
+    title: 'Sign in',
+    action: 'Sign in',
     fields: ['Email', 'Password'],
     result: 'Sign-in preview complete.',
   },
   register: {
-    label: 'Register',
+    label: 'Create account',
     title: 'Create account',
-    action: 'Register',
-    fields: ['Email', 'Username (optional)', 'Password', 'Confirm Password'],
+    action: 'Create account',
+    fields: ['Email', 'Username (optional)', 'Password', 'Confirm password'],
     result: 'Registration preview complete.',
   },
   recover: {
     label: 'Recover password',
     title: 'Reset your password',
-    action: 'Send Reset Link',
+    action: 'Send reset link',
     fields: ['Email'],
     result: 'If that account exists, we sent a password reset link.',
   },
   reset: {
     label: 'Reset password',
     title: 'Choose a new password',
-    action: 'Reset Password',
-    fields: ['New Password', 'Confirm Password'],
+    action: 'Reset password',
+    fields: ['New password', 'Confirm password'],
     result: 'Password reset preview complete.',
   },
 };

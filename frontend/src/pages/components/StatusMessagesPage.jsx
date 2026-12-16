@@ -14,7 +14,7 @@ export default function StatusMessagesPage({ showSnackbar }) {
           Snackbar
         </Typography>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-          Preview the messages an action can display.
+          Repeat an action to restart its message timer.
         </Typography>
         <Stack direction="row" spacing={1}>
           <Button

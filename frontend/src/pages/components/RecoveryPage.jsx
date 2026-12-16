@@ -1,15 +1,12 @@
+import RequestStatus from '../../components/app-core/RequestStatus';
 import { useEffect, useState } from 'react';
 import {
-  Alert,
-  Button,
-  CircularProgress,
   FormControl,
   FormLabel,
   Paper,
   Radio,
   RadioGroup,
   FormControlLabel,
-  Stack,
   Typography,
 } from '@mui/material';
 import ShowcasePageShell from '../../components/app/ShowcasePageShell';
@@ -49,23 +46,13 @@ export default function RecoveryPage() {
           Sample list
         </Typography>
         {(state === 'loading' || state === 'retrying') && (
-          <Stack direction="row" spacing={1.5} alignItems="center" role="status">
-            <CircularProgress size={20} />
-            <span>Loading items…</span>
-          </Stack>
+          <RequestStatus>Loading items…</RequestStatus>
         )}
         {state === 'empty' && <Typography role="status">No items yet.</Typography>}
         {state === 'failed' && (
-          <Alert
-            severity="error"
-            action={
-              <Button color="inherit" onClick={() => setState('retrying')}>
-                Retry
-              </Button>
-            }
-          >
+          <RequestStatus onRetry={() => setState('retrying')}>
             Could not load the list.
-          </Alert>
+          </RequestStatus>
         )}
         {state === 'ready' && <Typography role="status">1 item loaded: Sample item</Typography>}
       </Paper>
