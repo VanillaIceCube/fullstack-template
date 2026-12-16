@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file.
 ### Changed
 
 - The Loading & recovery and Status messages examples demonstrate inline retry and repeated confirmations.
+- If **Mark all read** fails, the error appears above the unread items with a **Retry** button.
 - Retry a failed notification action or a Connected apps load in place. After posting feedback, reopen **Send feedback** to find the last issue. Account actions now use **Sign in**, **Create account** and **Sign out**.
 
 - Both Docker images now run Django through Uvicorn. Turning MCP on or off keeps the same server and trusted proxy settings.
