@@ -79,7 +79,11 @@ export default function AppNavigationDrawer({ open, setOpen, onOpenSettings, dra
       >
         <Stack direction="row" sx={{ p: 2, alignItems: 'center', justifyContent: 'space-between' }}>
           <Typography fontWeight={700}>Full Stack Template</Typography>
-          <IconButton aria-label="close navigation" onClick={() => setOpen(false)}>
+          <IconButton
+            sx={{ width: 44, height: 44 }}
+            aria-label="close navigation"
+            onClick={() => setOpen(false)}
+          >
             <CloseIcon />
           </IconButton>
         </Stack>
