@@ -10,6 +10,8 @@ const colors = {
   action: '#1849c6',
   hover: '#123a9f',
 };
+export const surfaceInset = { xs: 2, sm: 3 };
+
 const overlay = {
   border: '1px solid ' + colors.rule,
   borderRadius: 10,
@@ -33,6 +35,7 @@ export default createTheme({
       letterSpacing: '-0.035em',
       fontWeight: 700,
     },
+    h6: { fontSize: '1.125rem', lineHeight: 1.35, fontWeight: 650, letterSpacing: '-0.02em' },
     button: { textTransform: 'none', fontWeight: 600 },
   },
   shape: { borderRadius: 6 },
@@ -48,6 +51,13 @@ export default createTheme({
           '--divider': colors.rule,
           '--action': colors.action,
         },
+        '.blueprint-masthead': {
+          color: colors.surface,
+          backgroundColor: colors.action,
+          backgroundImage:
+            'linear-gradient(#ffffff19 1px, transparent 1px), linear-gradient(90deg, #ffffff19 1px, transparent 1px)',
+          backgroundSize: '28px 28px',
+        },
         ':focus-visible, .MuiButtonBase-root.Mui-focusVisible': {
           outline: '2px solid ' + colors.action,
           outlineOffset: 2,
@@ -55,6 +65,7 @@ export default createTheme({
         },
       },
     },
+    MuiPaper: { styleOverrides: { outlined: { borderRadius: overlay.borderRadius } } },
     MuiDialog: {
       styleOverrides: {
         paper: {
@@ -106,6 +117,7 @@ export default createTheme({
           color: colors.ink,
           boxShadow: 'none',
           borderBottom: '1px solid ' + colors.rule,
+          '& .MuiIconButton-root': { width: 44, height: 44 },
         },
       },
     },

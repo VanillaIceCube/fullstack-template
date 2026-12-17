@@ -11,13 +11,7 @@ export default function NavigationDrawerFooter({ onOpenSettings, lastIssue, onPo
         flexShrink: 0,
         pb: 'env(safe-area-inset-bottom)',
         color: 'var(--surface-text)',
-        '& > .MuiListItemButton-root': {
-          minHeight: 52,
-          mx: 1.5,
-          px: 2,
-          borderInlineStart: '3px solid transparent',
-        },
-        '& .MuiListItemIcon-root': { minWidth: 38, color: 'inherit' },
+        '& > .MuiListItemButton-root': { mx: 1.5 },
       }}
     >
       <Divider />

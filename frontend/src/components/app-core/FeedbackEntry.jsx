@@ -205,7 +205,6 @@ export default function FeedbackEntry({ lastIssue, onPosted }) {
               aria-describedby="feedback-destination"
               type="submit"
               variant="contained"
-              disableElevation
               disabled={sending}
             >
               {sending ? 'Posting…' : 'Post feedback'}

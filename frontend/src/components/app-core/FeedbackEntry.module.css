@@ -13,7 +13,6 @@
   flex: 1;
   min-width: 0;
   padding-inline: 4px;
-  min-height: 44px;
   border-radius: 8px;
   color: inherit;
 }
@@ -44,8 +43,7 @@
 }
 
 .paper :global(.MuiOutlinedInput-root) {
-  border-radius: 6px;
-  background-color: white;
+  background-color: var(--surface-background);
 }
 
 .paper :global(.MuiAlert-root) {
@@ -60,8 +58,5 @@
 }
 
 .actions :global(.MuiButton-root) {
-  min-height: 44px;
-  padding: 6px 16px;
-  border-radius: 6px;
-  text-transform: none;
+  padding-inline: 16px;
 }

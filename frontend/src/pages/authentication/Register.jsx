@@ -1,3 +1,4 @@
+import { appName } from '../../components/app-core/AppBrand';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { register } from '../../services/authentication/authApiClient';
@@ -30,7 +31,7 @@ export default function Register({ showSnackbar }) {
       if (!isCurrentSession()) return;
       acceptedResponse = true;
       startSession(data);
-      showSnackbar('success', 'Account created! Welcome to FullStackTemplate!');
+      showSnackbar('success', `Account created! Welcome to ${appName}!`);
       navigate('/');
     } catch (error) {
       // A session storage failure can also advance the session version.

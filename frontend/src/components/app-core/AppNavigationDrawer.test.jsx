@@ -13,11 +13,12 @@ describe('AppNavigationDrawer', () => {
     expect(screen.queryByRole('button', { name: 'Settings' })).not.toBeInTheDocument();
   });
 
-  test('renders generic navigation without workspace controls', () => {
+  test('opens one group at a time from the component index', async () => {
+    const user = userEvent.setup();
     renderWithProviders(<AppNavigationDrawer open setOpen={vi.fn()} />);
 
     expect(screen.getByText('Full Stack Template')).toBeInTheDocument();
-    expect(screen.getByText('Home')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Pages', expanded: false })).toBeVisible();
     expect(screen.getByRole('list', { name: 'Components' })).toBeVisible();
     expect(screen.getByRole('link', { name: 'Calendar' })).toHaveAttribute(
       'href',
@@ -27,12 +28,28 @@ describe('AppNavigationDrawer', () => {
       'href',
       '/components/status-messages',
     );
+    await user.click(screen.getByRole('button', { name: 'Services' }));
+    expect(screen.queryByRole('list', { name: 'Components' })).not.toBeInTheDocument();
     const services = screen.getByRole('list', { name: 'Services' });
     expect(within(services).getByRole('link', { name: 'MCP connections' })).toHaveAttribute(
       'href',
       '/connections',
     );
-    expect(screen.queryByText(/Workspace/)).not.toBeInTheDocument();
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('button', { name: 'Services', expanded: false })).toBeVisible();
+  });
+
+  test('expands the current route and closes on navigation', async () => {
+    const setOpen = vi.fn();
+    renderWithProviders(<AppNavigationDrawer open setOpen={setOpen} />, {
+      routeEntries: ['/pages/account-access'],
+    });
+    expect(screen.getByRole('link', { name: 'Account access' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await userEvent.click(screen.getByRole('link', { name: 'Home' }));
+    expect(setOpen).toHaveBeenCalledWith(false);
   });
 
   test('closes from the close control', async () => {

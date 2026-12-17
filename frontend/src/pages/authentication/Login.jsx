@@ -62,7 +62,6 @@ export default function Login({ showSnackbar }) {
       footer={
         <>
           <AuthLink to="/forgot-password">Forgot password?</AuthLink>
-          {' · '}
           <AuthLink to="/register">Create account</AuthLink>
         </>
       }

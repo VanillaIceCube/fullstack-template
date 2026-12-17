@@ -22,7 +22,7 @@ describe('App', () => {
 
     expect(await screen.findByText('Full Stack Template')).toBeInTheDocument();
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Welcome to Full Stack Template!' }),
+      await screen.findByRole('heading', { level: 1, name: 'Explore components' }),
     ).toBeVisible();
     expect(screen.getByLabelText('notifications')).toBeInTheDocument();
     expect(screen.getByLabelText('user profile')).toBeInTheDocument();

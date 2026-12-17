@@ -1,6 +1,9 @@
 import { useRef, useState } from 'react';
 import { Alert, Button } from '@mui/material';
-import ShowcasePageShell from '../../components/app/ShowcasePageShell';
+import ShowcasePageShell, {
+  ShowcasePanel,
+  ShowcaseRow,
+} from '../../components/app/ShowcasePageShell';
 
 export default function NotificationsPage({ sendSample }) {
   const sendingRef = useRef(false);
@@ -19,18 +22,17 @@ export default function NotificationsPage({ sendSample }) {
     }
   }
   return (
-    <ShowcasePageShell
-      title="Notifications"
-      description="Send a notification to your account. Open the bell in the header, then select the message to visit the calendar."
-    >
-      <Button
-        variant="contained"
-        sx={{ alignSelf: 'flex-start' }}
-        disabled={state === 'sending'}
-        onClick={send}
-      >
-        {state === 'sending' ? 'Sending…' : 'Send me a sample notification'}
-      </Button>
+    <ShowcasePageShell title="Notifications">
+      <ShowcasePanel>
+        <ShowcaseRow
+          title="Sample notification"
+          description="Open the bell in the header, then select the message to visit the calendar."
+        >
+          <Button variant="contained" disabled={state === 'sending'} onClick={send}>
+            {state === 'sending' ? 'Sending…' : 'Send me a sample notification'}
+          </Button>
+        </ShowcaseRow>
+      </ShowcasePanel>
       {state === 'sent' && (
         <Alert severity="success" role="status">
           Your sample is in the notification bell.
