@@ -106,7 +106,6 @@ function NavigationGroups({ onClose }) {
 }
 
 export default function AppNavigationDrawer({ open, setOpen, onOpenSettings, drawerGestureRef }) {
-  const [lastIssue, setLastIssue] = useState(null);
   const { accessToken } = useSession();
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const closeDrawer = () => setOpen(false);
@@ -169,14 +168,7 @@ export default function AppNavigationDrawer({ open, setOpen, onOpenSettings, dra
           <NavigationGroups onClose={closeDrawer} />
         </Box>
         {accessToken && (
-          <NavigationDrawerFooter
-            onOpenSettings={onOpenSettings}
-            lastIssue={lastIssue}
-            onPosted={(url) => {
-              setLastIssue(url);
-              closeDrawer();
-            }}
-          />
+          <NavigationDrawerFooter onOpenSettings={onOpenSettings} onPosted={closeDrawer} />
         )}
       </Box>
     </GestureDrawer>
