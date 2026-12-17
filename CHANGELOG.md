@@ -23,6 +23,10 @@ All notable changes to this project are documented in this file.
 - Sign-in, registration and password recovery forms sit in the center of the screen when space allows.
 - Choose General, Bug or Feature directly in Send feedback.
 
+### Removed
+
+- The frontend lint tools now resolve `minimatch` 11.0.10 without a temporary npm override.
+
 ## 2026-12-15
 
 ### Changed
