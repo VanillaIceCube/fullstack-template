@@ -18,6 +18,7 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- Obi-Wan receives the vulnerability and malware results when reviewing Dependabot lockfile updates.
 - Account forms and Connected Apps share a Blueprint masthead. Example pages pair each action with its description and stack them on phones.
 - Settings and Send feedback use the same header spacing and icon treatment.
 - Sign-in, registration and password recovery forms sit in the center of the screen when space allows.
