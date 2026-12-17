@@ -21,7 +21,7 @@ describe('AppHeader', () => {
     const user = userEvent.setup();
     renderWithProviders(
       <McpAvailabilityContext value={enabled ? 'enabled' : 'disabled'}>
-        <AppHeader title="Full Stack Template" setDrawerOpen={setDrawerOpen} />
+        <AppHeader setDrawerOpen={setDrawerOpen} />
       </McpAvailabilityContext>,
     );
     await user.click(screen.getByLabelText('user profile'));
@@ -45,7 +45,7 @@ describe('AppHeader', () => {
     'does not render the header or fetch notifications on %s',
     (route) => {
       sessionStorage.setItem('accessToken', 'access');
-      renderWithProviders(<AppHeader title="Full Stack Template" setDrawerOpen={setDrawerOpen} />, {
+      renderWithProviders(<AppHeader setDrawerOpen={setDrawerOpen} />, {
         routeEntries: [route],
       });
 
@@ -56,9 +56,9 @@ describe('AppHeader', () => {
 
   test('renders the title and global controls for authenticated pages', async () => {
     sessionStorage.setItem('accessToken', 'access');
-    renderWithProviders(<AppHeader title="Full Stack Template" setDrawerOpen={setDrawerOpen} />);
+    renderWithProviders(<AppHeader setDrawerOpen={setDrawerOpen} />);
 
-    expect(screen.getByText('Full Stack Template')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Full Stack Template' })).toHaveAttribute('href', '/');
     expect(screen.getByLabelText('notifications')).toBeInTheDocument();
     expect(screen.getByLabelText('user profile')).toBeInTheDocument();
     expect(screen.getByLabelText('menu')).toBeInTheDocument();
@@ -67,7 +67,7 @@ describe('AppHeader', () => {
 
   test('opens the navigation drawer', async () => {
     const user = userEvent.setup();
-    renderWithProviders(<AppHeader title="Full Stack Template" setDrawerOpen={setDrawerOpen} />);
+    renderWithProviders(<AppHeader setDrawerOpen={setDrawerOpen} />);
 
     await user.click(screen.getByLabelText('menu'));
 
@@ -78,7 +78,7 @@ describe('AppHeader', () => {
     const user = userEvent.setup();
     sessionStorage.setItem('username', 'template-user');
     sessionStorage.setItem('email', 'template@example.com');
-    renderWithProviders(<AppHeader title="Full Stack Template" setDrawerOpen={setDrawerOpen} />);
+    renderWithProviders(<AppHeader setDrawerOpen={setDrawerOpen} />);
 
     await user.click(screen.getByLabelText('user profile'));
     expect(screen.getByText('template-user')).toBeInTheDocument();
@@ -90,7 +90,7 @@ describe('AppHeader', () => {
 
   test('supports profile menu keyboard navigation, dismissal, and logout', async () => {
     const user = userEvent.setup();
-    renderWithProviders(<AppHeader title="Full Stack Template" setDrawerOpen={setDrawerOpen} />);
+    renderWithProviders(<AppHeader setDrawerOpen={setDrawerOpen} />);
 
     await user.click(screen.getByLabelText('user profile'));
     expect(screen.getByRole('menu')).toBeInTheDocument();
@@ -123,7 +123,7 @@ describe('AppHeader navigation', () => {
             path="/"
             element={
               <McpAvailabilityContext value="enabled">
-                <AppHeader title="Application" setDrawerOpen={vi.fn()} />
+                <AppHeader setDrawerOpen={vi.fn()} />
               </McpAvailabilityContext>
             }
           />

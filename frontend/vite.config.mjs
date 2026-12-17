@@ -11,6 +11,8 @@ export default defineConfig(({ mode }) => ({
             '@testing-library/react',
             '@testing-library/user-event',
             '@mui/icons-material/ChatBubbleOutlineOutlined',
+            '@mui/icons-material/ChevronRight',
+            '@mui/icons-material/ExpandMore',
           ],
         }
       : undefined,

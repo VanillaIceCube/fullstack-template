@@ -6,15 +6,19 @@ All notable changes to this project are documented in this file.
 
 ### Added
 
+- Home links directly to all four component examples. Expand a group in the drawer to browse pages, components or services.
 - AppSnackbar accepts an optional action button, such as Undo.
 - The Status messages example shows how to keep a confirmation and its close button accessible while a dialog stays open.
 
 ### Fixed
 
+- Recovery choices stay in even rows on small screens.
+- Connected Apps keeps the full client ID in a tinted block and places Revoke below it on phones.
 - Loading indicators line up with their labels, Retry sits beside the settings error, and the navigation close button has a 44 px target.
 
 ### Changed
 
+- Account forms and Connected Apps share a Blueprint masthead. Example pages pair each action with its description and stack them on phones.
 - Settings and Send feedback use the same header spacing and icon treatment.
 - Sign-in, registration and password recovery forms sit in the center of the screen when space allows.
 - Choose General, Bug or Feature directly in Send feedback.

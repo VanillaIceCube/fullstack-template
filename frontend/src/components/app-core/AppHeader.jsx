@@ -1,3 +1,4 @@
+import AppBrand from './AppBrand';
 import { McpAvailabilityContext } from './McpAvailability';
 import useSession from '../../hooks/authentication/useSession';
 import AccountCircle from '@mui/icons-material/AccountCircleOutlined';
@@ -11,7 +12,6 @@ import {
   Menu,
   MenuItem,
   Toolbar,
-  Typography,
 } from '@mui/material';
 import { use, useState } from 'react';
 import { Link as RouterLink, useLocation } from 'react-router';
@@ -20,7 +20,7 @@ import NotificationsMenu from './NotificationsMenu';
 
 const AUTH_PATHS = ['/login', '/register', '/forgot-password', '/reset-password'];
 
-export default function AppHeader({ title, setDrawerOpen, notificationRevision }) {
+export default function AppHeader({ setDrawerOpen, notificationRevision }) {
   const connectionsEnabled = use(McpAvailabilityContext) === 'enabled';
   const location = useLocation();
   const [profileAnchorEl, setProfileAnchorEl] = useState(null);
@@ -34,26 +34,28 @@ export default function AppHeader({ title, setDrawerOpen, notificationRevision }
   return (
     <Box sx={{ flexGrow: 1 }}>
       <AppBar position="static">
-        <Toolbar sx={{ width: '100%', maxWidth: 'md', mx: 'auto' }}>
+        <Toolbar
+          sx={{
+            width: '100%',
+            maxWidth: 'md',
+            mx: 'auto',
+            pl: { xs: 1.5, sm: 3 },
+            pr: { xs: 0.5, sm: 1.5 },
+          }}
+        >
           <Box
-            component="img"
-            alt=""
-            src={import.meta.env.BASE_URL + 'fullstacktemplate-mark.svg'}
-            sx={{ width: 30, height: 30, mr: 1, flexShrink: 0 }}
-          />
-          <Typography
-            component="div"
+            component={RouterLink}
+            to="/"
             sx={{
-              flexGrow: 1,
-              minWidth: 0,
-              fontWeight: 700,
-              fontSize: { xs: '0.95rem', sm: '1.125rem' },
-              lineHeight: 1.2,
-              letterSpacing: '-0.03em',
+              display: 'flex',
+              minHeight: 44,
+              mr: 'auto',
+              color: 'inherit',
+              textDecoration: 'none',
             }}
           >
-            {title}
-          </Typography>
+            <AppBrand />
+          </Box>
           <NotificationsMenu revision={notificationRevision} />
           <IconButton
             size="large"

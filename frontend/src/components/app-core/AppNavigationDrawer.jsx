@@ -1,3 +1,6 @@
+import AppBrand from './AppBrand';
+import ChevronRight from '@mui/icons-material/ChevronRight';
+import ExpandMore from '@mui/icons-material/ExpandMore';
 import { useState } from 'react';
 import NavigationDrawerFooter from './NavigationDrawerFooter';
 import GestureDrawer from './GestureDrawer';
@@ -19,13 +22,19 @@ import {
   ListItemButton,
   ListItemIcon,
   ListItemText,
-  ListSubheader,
   Stack,
-  Typography,
+  Button,
   useMediaQuery,
 } from '@mui/material';
-import { NavLink } from 'react-router';
+import { NavLink, useLocation } from 'react-router';
 import useSession from '../../hooks/authentication/useSession';
+
+export const componentLinks = [
+  { label: 'Calendar', to: '/components/calendar', Icon: CalendarIcon },
+  { label: 'Settings dialog', to: '/components/settings-dialog', Icon: SettingsIcon },
+  { label: 'Loading & recovery', to: '/components/loading-recovery', Icon: RecoveryIcon },
+  { label: 'Status messages', to: '/components/status-messages', Icon: StatusIcon },
+];
 
 const groups = [
   {
@@ -37,12 +46,7 @@ const groups = [
   },
   {
     name: 'Components',
-    items: [
-      { label: 'Calendar', to: '/components/calendar', Icon: CalendarIcon },
-      { label: 'Settings dialog', to: '/components/settings-dialog', Icon: SettingsIcon },
-      { label: 'Loading & recovery', to: '/components/loading-recovery', Icon: RecoveryIcon },
-      { label: 'Status messages', to: '/components/status-messages', Icon: StatusIcon },
-    ],
+    items: componentLinks,
   },
   {
     name: 'Services',
@@ -54,16 +58,65 @@ const groups = [
   },
 ];
 
+function NavigationGroups({ onClose }) {
+  const { pathname } = useLocation();
+  const [expanded, setExpanded] = useState(() => {
+    if (pathname === '/') return 'Components';
+    return groups.find(({ items }) => items.some(({ to }) => to === pathname))?.name;
+  });
+
+  return groups.map(({ name, items }) => {
+    const isOpen = expanded === name;
+    return (
+      <Box key={name}>
+        <Button
+          fullWidth
+          aria-expanded={isOpen}
+          onClick={() => setExpanded(isOpen ? null : name)}
+          endIcon={isOpen ? <ExpandMore /> : <ChevronRight />}
+          sx={{
+            justifyContent: 'space-between',
+            px: 2,
+            color: 'text.secondary',
+            fontSize: 12,
+            fontWeight: 700,
+            letterSpacing: '0.07em',
+            textTransform: 'uppercase',
+          }}
+        >
+          {name}
+        </Button>
+        {isOpen && (
+          <List disablePadding aria-label={name}>
+            {items.map(({ label, to, Icon }) => (
+              <li key={to}>
+                <ListItemButton component={NavLink} to={to} end onClick={onClose}>
+                  <ListItemIcon>
+                    <Icon fontSize="small" />
+                  </ListItemIcon>
+                  <ListItemText primary={label} disableTypography />
+                </ListItemButton>
+              </li>
+            ))}
+          </List>
+        )}
+      </Box>
+    );
+  });
+}
+
 export default function AppNavigationDrawer({ open, setOpen, onOpenSettings, drawerGestureRef }) {
   const [lastIssue, setLastIssue] = useState(null);
   const { accessToken } = useSession();
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const closeDrawer = () => setOpen(false);
+
   return (
     <GestureDrawer
       gestureRef={drawerGestureRef}
       anchor="right"
       open={open}
-      onClose={() => setOpen(false)}
+      onClose={closeDrawer}
       onOpen={() => setOpen(true)}
       disableSwipeToOpen
       disableBackdropTransition
@@ -75,51 +128,45 @@ export default function AppNavigationDrawer({ open, setOpen, onOpenSettings, dra
       <Box
         component="nav"
         aria-label="Main navigation"
-        sx={{ width: 'min(320px, 90vw)', height: '100%', display: 'flex', flexDirection: 'column' }}
+        sx={{
+          width: 'min(330px, 92vw)',
+          height: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          '& .MuiListItemButton-root': {
+            minHeight: 48,
+            px: 2,
+            borderRadius: 1,
+            borderInlineStart: '3px solid transparent',
+            fontSize: 14,
+            fontWeight: 500,
+            '&[aria-current="page"]': {
+              bgcolor: 'action.selected',
+              borderColor: 'primary.main',
+              color: 'primary.main',
+              fontWeight: 700,
+            },
+          },
+          '& .MuiListItemIcon-root': { minWidth: 34, color: 'inherit' },
+          '& .MuiListItemText-primary': { font: 'inherit' },
+        }}
       >
-        <Stack direction="row" sx={{ p: 2, alignItems: 'center', justifyContent: 'space-between' }}>
-          <Typography fontWeight={700}>Full Stack Template</Typography>
+        <Stack
+          direction="row"
+          sx={{ px: 2, minHeight: 64, alignItems: 'center', justifyContent: 'space-between' }}
+        >
+          <AppBrand />
           <IconButton
             sx={{ width: 44, height: 44 }}
             aria-label="close navigation"
-            onClick={() => setOpen(false)}
+            onClick={closeDrawer}
           >
             <CloseIcon />
           </IconButton>
         </Stack>
         <Divider />
         <Box sx={{ flex: 1, overflowY: 'auto', px: 1.5 }}>
-          {groups.map(({ name, items }) => (
-            <List
-              key={name}
-              aria-label={name}
-              subheader={<ListSubheader disableSticky>{name}</ListSubheader>}
-            >
-              {items.map(({ label, to, Icon }) => (
-                <ListItemButton
-                  key={to}
-                  component={NavLink}
-                  to={to}
-                  end
-                  onClick={() => setOpen(false)}
-                  sx={{
-                    borderRadius: 1,
-                    borderInlineStart: '3px solid transparent',
-                    '&[aria-current="page"]': {
-                      bgcolor: 'action.selected',
-                      borderColor: 'primary.main',
-                      color: 'primary.main',
-                    },
-                  }}
-                >
-                  <ListItemIcon sx={{ minWidth: 38, color: 'inherit' }}>
-                    <Icon fontSize="small" />
-                  </ListItemIcon>
-                  <ListItemText primary={label} />
-                </ListItemButton>
-              ))}
-            </List>
-          ))}
+          <NavigationGroups onClose={closeDrawer} />
         </Box>
         {accessToken && (
           <NavigationDrawerFooter
@@ -127,7 +174,7 @@ export default function AppNavigationDrawer({ open, setOpen, onOpenSettings, dra
             lastIssue={lastIssue}
             onPosted={(url) => {
               setLastIssue(url);
-              setOpen(false);
+              closeDrawer();
             }}
           />
         )}

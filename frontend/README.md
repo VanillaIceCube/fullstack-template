@@ -89,7 +89,7 @@ Use the shared theme for page and surface colors, Material UI controls and keybo
 
 - Blueprint uses a mist canvas, white surfaces, ink text and cobalt actions. Set the palette, typography and focus treatment in `src/theme.js`. Component styles consume the CSS variables exposed by the theme.
 - Replace `public/fullstacktemplate-mark.svg` for the wordmark icon and browser install surfaces. Update the connector copy in `backend/apps/mcp/chatgpt/assets/logo.svg`, the browser title and theme color in `index.html`, and install metadata in `public/manifest.json`.
-- At 900 px the auth layout switches from a compact wordmark above the form to a two-column layout with a cobalt construction grid. The form column is capped at 400 px.
+- Account forms use a single column up to 444 px wide. The cobalt grid stays above the form at every screen size. Connected Apps uses the same masthead.
 
 ### Authentication
 
@@ -102,10 +102,11 @@ Use the shared theme for page and surface colors, Material UI controls and keybo
 
 ### Application shell
 
-- Home welcomes the signed-in user and opens the component navigation through Explore components. The drawer groups the Home link under Pages and the protected Calendar and Status messages examples under Components. The examples use the shared date picker and the application snackbar. Services → MCP connections opens the protected `/connections` page. With MCP disabled, it shows a read-only example. With MCP enabled, it lists the account’s authorized apps and is also reachable from Profile → Connected Apps.
+- Home links directly to each component example. **All pages and services** opens the drawer. Expand Pages, Components or Services to see the links in that group. Services → MCP connections opens the protected `/connections` page. With MCP disabled, it shows a read-only example. With MCP enabled, it lists the account’s authorized apps and is also reachable from Profile → Connected Apps.
 - Pages → Account access uses read-only sample details to walk through sign-in, registration and both password recovery screens. Components also includes Settings dialog and Loading & recovery. Their controls change demo-local state.
 - Services → Notifications creates an unread sample for the current account and refreshes its bell. The notification opens Calendar. Services → Email renders the Django password-reset message with an example link and opens the reset form preview.
-- Register component pages in `src/App.jsx` and their navigation links in `AppNavigationDrawer.jsx`. Replace the display name in the shell and shared auth form when branding a downstream app.
+- Register component pages in `src/App.jsx`. Add each link once to `componentLinks` in [AppNavigationDrawer](src/components/app-core/AppNavigationDrawer.jsx) for both Home and the drawer. [ShowcasePageShell](src/components/app/ShowcasePageShell.jsx) provides the page heading, outlined panels and responsive example rows.
+- Set the display name in [AppBrand](src/components/app-core/AppBrand.jsx) for the header, drawer, account forms and Connected Apps.
 - Add future product routes behind `AuthenticatedRoute` unless they are
   intentionally public.
 

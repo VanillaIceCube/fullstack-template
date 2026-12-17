@@ -4,15 +4,21 @@ import HomePage from './HomePage';
 import { renderWithProviders } from '../../test-helpers/utils';
 
 describe('HomePage', () => {
-  test('welcomes the user and opens component navigation', async () => {
-    const onOpenComponents = vi.fn();
+  test('links to each example and opens the full drawer', async () => {
+    const onOpenDrawer = vi.fn();
     const user = userEvent.setup();
-    renderWithProviders(<HomePage onOpenComponents={onOpenComponents} />);
+    renderWithProviders(<HomePage onOpenDrawer={onOpenDrawer} />);
 
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Welcome to Full Stack Template!' }),
-    ).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Explore components' }));
-    expect(onOpenComponents).toHaveBeenCalledOnce();
+    expect(screen.getByRole('heading', { level: 1, name: 'Explore components' })).toBeVisible();
+    for (const [name, path] of [
+      ['Calendar', 'calendar'],
+      ['Settings dialog', 'settings-dialog'],
+      ['Loading & recovery', 'loading-recovery'],
+      ['Status messages', 'status-messages'],
+    ]) {
+      expect(screen.getByRole('link', { name })).toHaveAttribute('href', '/components/' + path);
+    }
+    await user.click(screen.getByRole('button', { name: 'All pages and services' }));
+    expect(onOpenDrawer).toHaveBeenCalledOnce();
   });
 });

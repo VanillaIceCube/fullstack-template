@@ -11,3 +11,13 @@ test('recovers from a failed sample request', async () => {
   expect(screen.getByRole('status')).toHaveTextContent('Loading items');
   expect(await screen.findByText(/1 item loaded/)).toBeVisible();
 });
+
+test('changes the selected preview with the arrow keys', async () => {
+  const user = userEvent.setup();
+  renderWithProviders(<RecoveryPage />);
+  await user.tab();
+  expect(screen.getByRole('radio', { name: 'Empty' })).toHaveFocus();
+  await user.keyboard('{ArrowRight}');
+  expect(screen.getByRole('radio', { name: 'Failed' })).toBeChecked();
+  expect(screen.getByRole('alert')).toHaveTextContent('Could not load the list.');
+});

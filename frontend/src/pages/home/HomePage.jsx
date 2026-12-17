@@ -1,32 +1,41 @@
 import ArrowForwardRounded from '@mui/icons-material/ArrowForwardRounded';
-import { Button, Container, Typography } from '@mui/material';
+import ChevronRight from '@mui/icons-material/ChevronRight';
+import { Button, Container, Paper, Typography } from '@mui/material';
+import { Link } from 'react-router';
+import { componentLinks } from '../../components/app-core/AppNavigationDrawer';
 import styles from './HomePage.module.css';
 
-export default function HomePage({ onOpenComponents }) {
+export default function HomePage({ onOpenDrawer }) {
   return (
-    <Container component="main" maxWidth="md" sx={{ py: { xs: 3, sm: 6, md: 9 } }}>
-      <div className={styles.welcome}>
+    <Container component="main" maxWidth="md" sx={{ py: { xs: 3, sm: 6 } }}>
+      <Paper variant="outlined" sx={{ overflow: 'hidden' }}>
         <div className={styles.intro}>
-          <Typography variant="h4" component="h1" className={styles.title}>
-            Welcome to <span>Full Stack Template!</span>
+          <Typography variant="h4" component="h1">
+            Explore components
           </Typography>
-          <Typography color="text.secondary" sx={{ mt: 2, mb: 3 }}>
+          <Typography color="text.secondary" sx={{ mt: 1.5, maxWidth: '52ch' }}>
             Try the calendar and see how the app displays status messages.
           </Typography>
-          <Button variant="contained" onClick={onOpenComponents} endIcon={<ArrowForwardRounded />}>
-            Explore components
-          </Button>
         </div>
-        <div className={styles.drawing} aria-hidden="true">
-          <div className={styles.stack}>
-            <div className={styles.baseSheet} />
-            <div className={styles.gridSheet} />
-            <div className={styles.coverSheet}>
-              <img src={import.meta.env.BASE_URL + 'fullstacktemplate-mark.svg'} alt="" />
-            </div>
-          </div>
-        </div>
-      </div>
+        <nav className={styles.links} aria-label="Components">
+          {componentLinks.map(({ label, to, Icon }) => (
+            <Link key={to} to={to}>
+              <span>
+                <Icon />
+              </span>
+              {label}
+              <ChevronRight fontSize="small" />
+            </Link>
+          ))}
+        </nav>
+      </Paper>
+      <Button
+        onClick={onOpenDrawer}
+        endIcon={<ArrowForwardRounded />}
+        sx={{ display: 'flex', mx: 'auto', mt: 1.5 }}
+      >
+        All pages and services
+      </Button>
     </Container>
   );
 }

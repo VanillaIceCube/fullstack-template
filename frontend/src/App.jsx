@@ -62,11 +62,7 @@ function ApplicationSession() {
   return (
     <>
       <NavigationBridge />
-      <AppHeader
-        title="Full Stack Template"
-        setDrawerOpen={setDrawerOpen}
-        notificationRevision={notificationRevision}
-      />
+      <AppHeader setDrawerOpen={setDrawerOpen} notificationRevision={notificationRevision} />
       <AppNavigationDrawer
         open={drawerOpen}
         setOpen={setDrawerOpen}
@@ -173,7 +169,7 @@ function ApplicationSession() {
             path="/"
             element={
               <AuthenticatedRoute>
-                <HomePage onOpenComponents={() => setDrawerOpen(true)} />
+                <HomePage onOpenDrawer={openDrawer} />
               </AuthenticatedRoute>
             }
           />
