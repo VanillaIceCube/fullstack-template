@@ -167,7 +167,7 @@ test('Connected Apps lists and revokes an application', async () => {
   renderFlow('/connections');
   expect(await screen.findByRole('heading', { level: 2, name: 'ChatGPT' })).toBeVisible();
   expect(screen.getByText('Client ID')).toBeVisible();
-  expect(screen.getByRole('link', { name: 'Back to FullStackTemplate' })).toHaveAttribute(
+  expect(screen.getByRole('link', { name: 'Back to Full Stack Template' })).toHaveAttribute(
     'href',
     '/',
   );

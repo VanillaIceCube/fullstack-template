@@ -89,7 +89,7 @@ Use the shared theme for page and surface colors, Material UI controls and keybo
 
 - Blueprint uses a mist canvas, white surfaces, ink text and cobalt actions. Set the palette, typography and focus treatment in `src/theme.js`. Component styles consume the CSS variables exposed by the theme.
 - Replace `public/fullstacktemplate-mark.svg` for the wordmark icon and browser install surfaces. Update the connector copy in `backend/apps/mcp/chatgpt/assets/logo.svg`, the browser title and theme color in `index.html`, and install metadata in `public/manifest.json`.
-- Account forms use a single column up to 444 px wide. The cobalt grid stays above the form at every screen size.
+- Account forms use a single column up to 444 px wide. The cobalt grid stays above the form at every screen size. Connected Apps uses the same masthead.
 
 ### Authentication
 
@@ -106,7 +106,7 @@ Use the shared theme for page and surface colors, Material UI controls and keybo
 - Pages → Account access uses read-only sample details to walk through sign-in, registration and both password recovery screens. Components also includes Settings dialog and Loading & recovery. Their controls change demo-local state.
 - Services → Notifications creates an unread sample for the current account and refreshes its bell. The notification opens Calendar. Services → Email renders the Django password-reset message with an example link and opens the reset form preview.
 - Register component pages in `src/App.jsx`. Add each link once to `componentLinks` in [AppNavigationDrawer](src/components/app-core/AppNavigationDrawer.jsx) for both Home and the drawer. [ShowcasePageShell](src/components/app/ShowcasePageShell.jsx) provides the page heading, outlined panels and responsive example rows.
-- Set the display name in [AppBrand](src/components/app-core/AppBrand.jsx) for the header, drawer and account forms.
+- Set the display name in [AppBrand](src/components/app-core/AppBrand.jsx) for the header, drawer, account forms and Connected Apps.
 - Add future product routes behind `AuthenticatedRoute` unless they are
   intentionally public.
 

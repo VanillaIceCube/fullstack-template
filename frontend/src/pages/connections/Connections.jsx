@@ -1,3 +1,5 @@
+import { surfaceInset } from '../../theme';
+import { appName } from '../../components/app-core/AppBrand';
 import RequestStatus from '../../components/app-core/RequestStatus';
 import { useSnackbar } from '../../components/app-core/AppSnackbar';
 import ArrowBack from '@mui/icons-material/ArrowBack';
@@ -26,7 +28,7 @@ function ConnectionSurface({ title, backLabel, children, gestureRef, refreshIndi
       component="main"
       spacing={2}
       sx={{
-        p: { xs: 2, sm: 3 },
+        p: surfaceInset,
         mx: 'auto',
         maxWidth: 600,
         mt: { xs: 2, sm: 5 },
@@ -40,19 +42,24 @@ function ConnectionSurface({ title, backLabel, children, gestureRef, refreshIndi
           to="/"
           startIcon={<ArrowBack />}
           aria-label={`Back to ${backLabel}`}
-          sx={{ alignSelf: 'flex-start', minHeight: 44, textTransform: 'none', px: 1 }}
+          sx={{ alignSelf: 'flex-start', px: 1 }}
         >
           {backLabel}
         </Button>
       )}
-      <Box>
-        {refreshIndicator}
-        <Typography component="h1" variant="h4">
+      {refreshIndicator}
+      <Paper variant="outlined" sx={{ overflow: 'hidden' }}>
+        <Typography
+          className="blueprint-masthead"
+          component="h1"
+          variant="h4"
+          sx={{ px: surfaceInset, py: { xs: 2, sm: 2.5 } }}
+        >
           {title}
         </Typography>
-      </Box>
-      <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, borderRadius: '10px' }}>
-        <Stack spacing={2}>{children}</Stack>
+        <Stack spacing={2} sx={{ p: surfaceInset }}>
+          {children}
+        </Stack>
       </Paper>
     </Stack>
   );
@@ -357,7 +364,7 @@ function LiveConnections({ gesturesEnabled, onOpenDrawer, drawerGestureRef }) {
   return (
     <ConnectionSurface
       title="Connected Apps"
-      backLabel="FullStackTemplate"
+      backLabel={appName}
       gestureRef={gestureRef}
       refreshIndicator={<PullToRefreshIndicator {...pull} />}
     >
