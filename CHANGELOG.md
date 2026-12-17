@@ -18,6 +18,8 @@ All notable changes to this project are documented in this file.
 
 ### Changed
 
+- The feedback confirmation now uses the app’s colors and keeps View issue within reach on narrow screens.
+- The selection slides between General, Bug and Feature in Send feedback. With reduced motion enabled, it changes immediately.
 - Obi-Wan receives the vulnerability and malware results when reviewing Dependabot lockfile updates.
 - Account forms and Connected Apps share a Blueprint masthead. Example pages pair each action with its description and stack them on phones.
 - Settings and Send feedback use the same header spacing and icon treatment.
@@ -26,6 +28,7 @@ All notable changes to this project are documented in this file.
 
 ### Removed
 
+- Reopening Send feedback no longer shows View last issue. View issue remains in the confirmation after posting.
 - The frontend lint tools now resolve `minimatch` 11.0.10 without a temporary npm override.
 
 ## 2026-12-15
