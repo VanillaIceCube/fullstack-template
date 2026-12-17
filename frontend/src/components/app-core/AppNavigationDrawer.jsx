@@ -60,8 +60,10 @@ const groups = [
 
 function NavigationGroups({ onClose }) {
   const { pathname } = useLocation();
-  const activeGroup = groups.find(({ items }) => items.some(({ to }) => to === pathname));
-  const [expanded, setExpanded] = useState(pathname === '/' ? 'Components' : activeGroup?.name);
+  const [expanded, setExpanded] = useState(() => {
+    if (pathname === '/') return 'Components';
+    return groups.find(({ items }) => items.some(({ to }) => to === pathname))?.name;
+  });
 
   return groups.map(({ name, items }) => {
     const isOpen = expanded === name;
@@ -88,20 +90,7 @@ function NavigationGroups({ onClose }) {
           <List disablePadding aria-label={name}>
             {items.map(({ label, to, Icon }) => (
               <li key={to}>
-                <ListItemButton
-                  component={NavLink}
-                  to={to}
-                  end
-                  onClick={onClose}
-                  sx={{
-                    '&[aria-current="page"]': {
-                      bgcolor: 'action.selected',
-                      borderColor: 'primary.main',
-                      color: 'primary.main',
-                      fontWeight: 700,
-                    },
-                  }}
-                >
+                <ListItemButton component={NavLink} to={to} end onClick={onClose}>
                   <ListItemIcon>
                     <Icon fontSize="small" />
                   </ListItemIcon>
@@ -120,12 +109,14 @@ export default function AppNavigationDrawer({ open, setOpen, onOpenSettings, dra
   const [lastIssue, setLastIssue] = useState(null);
   const { accessToken } = useSession();
   const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const closeDrawer = () => setOpen(false);
+
   return (
     <GestureDrawer
       gestureRef={drawerGestureRef}
       anchor="right"
       open={open}
-      onClose={() => setOpen(false)}
+      onClose={closeDrawer}
       onOpen={() => setOpen(true)}
       disableSwipeToOpen
       disableBackdropTransition
@@ -149,6 +140,12 @@ export default function AppNavigationDrawer({ open, setOpen, onOpenSettings, dra
             borderInlineStart: '3px solid transparent',
             fontSize: 14,
             fontWeight: 500,
+            '&[aria-current="page"]': {
+              bgcolor: 'action.selected',
+              borderColor: 'primary.main',
+              color: 'primary.main',
+              fontWeight: 700,
+            },
           },
           '& .MuiListItemIcon-root': { minWidth: 34, color: 'inherit' },
           '& .MuiListItemText-primary': { font: 'inherit' },
@@ -162,14 +159,14 @@ export default function AppNavigationDrawer({ open, setOpen, onOpenSettings, dra
           <IconButton
             sx={{ width: 44, height: 44 }}
             aria-label="close navigation"
-            onClick={() => setOpen(false)}
+            onClick={closeDrawer}
           >
             <CloseIcon />
           </IconButton>
         </Stack>
         <Divider />
         <Box sx={{ flex: 1, overflowY: 'auto', px: 1.5 }}>
-          <NavigationGroups onClose={() => setOpen(false)} />
+          <NavigationGroups onClose={closeDrawer} />
         </Box>
         {accessToken && (
           <NavigationDrawerFooter
@@ -177,7 +174,7 @@ export default function AppNavigationDrawer({ open, setOpen, onOpenSettings, dra
             lastIssue={lastIssue}
             onPosted={(url) => {
               setLastIssue(url);
-              setOpen(false);
+              closeDrawer();
             }}
           />
         )}

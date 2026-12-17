@@ -1,6 +1,6 @@
-import RequestStatus from '../../components/app-core/RequestStatus';
 import { useEffect, useState } from 'react';
-import { Box, Typography } from '@mui/material';
+import { Typography } from '@mui/material';
+import RequestStatus from '../../components/app-core/RequestStatus';
 import ShowcasePageShell, {
   ShowcasePanel,
   ShowcaseRow,
@@ -9,11 +9,14 @@ import styles from './RecoveryPage.module.css';
 
 export default function RecoveryPage() {
   const [state, setState] = useState('empty');
+  const preview = state === 'retrying' ? 'loading' : state;
+
   useEffect(() => {
     if (state !== 'retrying') return;
     const timer = setTimeout(() => setState('ready'), 650);
     return () => clearTimeout(timer);
   }, [state]);
+
   return (
     <ShowcasePageShell title="Loading & recovery">
       <ShowcasePanel>
@@ -25,7 +28,7 @@ export default function RecoveryPage() {
                   type="radio"
                   name="preview-state"
                   value={label.toLowerCase()}
-                  checked={(state === 'retrying' ? 'loading' : state) === label.toLowerCase()}
+                  checked={preview === label.toLowerCase()}
                   onChange={(event) => setState(event.target.value)}
                 />
                 {label}
@@ -34,26 +37,24 @@ export default function RecoveryPage() {
           </div>
         </ShowcaseRow>
         <ShowcaseRow title="Sample list">
-          <Box className={styles.result}>
-            {(state === 'loading' || state === 'retrying') && (
-              <RequestStatus>Loading items…</RequestStatus>
-            )}
-            {state === 'empty' && (
+          <div className={styles.result}>
+            {preview === 'loading' && <RequestStatus>Loading items…</RequestStatus>}
+            {preview === 'empty' && (
               <Typography variant="body2" role="status">
                 No items yet.
               </Typography>
             )}
-            {state === 'failed' && (
+            {preview === 'failed' && (
               <RequestStatus onRetry={() => setState('retrying')}>
                 Could not load the list.
               </RequestStatus>
             )}
-            {state === 'ready' && (
+            {preview === 'ready' && (
               <Typography variant="body2" role="status">
                 1 item loaded: Sample item
               </Typography>
             )}
-          </Box>
+          </div>
         </ShowcaseRow>
       </ShowcasePanel>
     </ShowcasePageShell>
