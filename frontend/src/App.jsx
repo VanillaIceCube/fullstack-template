@@ -3,7 +3,7 @@ import useSession, { useSessionGuard } from './hooks/authentication/useSession';
 import RouteContent from './components/app-core/RouteContent';
 import { CssBaseline, ThemeProvider } from '@mui/material';
 import appTheme from './theme';
-import { lazy, use, useRef, useState } from 'react';
+import { lazy, use, useEffect, useRef, useState } from 'react';
 import { BrowserRouter as Router, Navigate, Route, Routes, useMatch } from 'react-router';
 import AppHeader from './components/app-core/AppHeader';
 import AppNavigationDrawer from './components/app-core/AppNavigationDrawer';
@@ -58,6 +58,15 @@ function ApplicationSession() {
     await sendSampleNotification();
     if (isCurrentSession()) setNotificationRevision((revision) => revision + 1);
   }
+
+  useEffect(() => {
+    function closeOverlays() {
+      setDrawerOpen(false);
+      setSettingsOpen(false);
+    }
+    window.addEventListener('popstate', closeOverlays);
+    return () => window.removeEventListener('popstate', closeOverlays);
+  }, []);
 
   return (
     <>
