@@ -20,7 +20,7 @@ import {
   Typography,
 } from '@mui/material';
 import { useEffect, useId, useRef, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import useNotifications from '../../hooks/notifications/useNotifications';
 import { useSessionGuard } from '../../hooks/authentication/useSession';
 import * as notificationApi from '../../services/notifications/notificationApiClient';
@@ -33,6 +33,8 @@ export default function NotificationsMenu({ revision = 0 }) {
   const { showSnackbar } = useSnackbar();
   const [failedAction, setFailedAction] = useState(null);
   const [notificationAnchorEl, setNotificationAnchorEl] = useState(null);
+  const location = useLocation();
+  useEffect(() => setNotificationAnchorEl(null), [location.key]);
   const {
     notifications,
     notificationsLoading,
