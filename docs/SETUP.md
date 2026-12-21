@@ -150,24 +150,24 @@ Save a second shared repository board named **Feedback Board** with `is:issue st
 
 #### Reviewer identities
 
-Register the caller and its five roles on the operator’s metering gateway. Confirm the project, model, spending caps and alert threshold with the owner. Verify all three reviewer App installations. Keep upstream model keys on the gateway.
+Verify the three reviewer App installations and each persona’s access to the configured model in the intended OpenAI project.
 
-| Reviewer | App ID variable | Private-key secret | Review gateway secret | App permissions |
+| Reviewer | App ID variable | Private-key secret | OpenAI secret | App permissions |
 | --- | --- | --- | --- | --- |
-| Obi-Wan | `OBI_WAN_CODE_NOBI_APP_ID` | `OBI_WAN_CODE_NOBI_PRIVATE_KEY` | `OBI_WAN_REVIEW_KEY` | Contents read, pull requests write |
-| Lint Eastwood | `LINT_EASTWOOD_APP_ID` | `LINT_EASTWOOD_PRIVATE_KEY` | `LINT_EASTWOOD_REVIEW_KEY` | Contents write, pull requests write |
-| RoboCop | `ROBOCOP_APP_ID` | `ROBOCOP_PRIVATE_KEY` | `ROBOCOP_REVIEW_KEY` | Contents and checks read, pull requests and issues write, code-scanning and Dependabot alerts read |
+| Obi-Wan | `OBI_WAN_CODE_NOBI_APP_ID` | `OBI_WAN_CODE_NOBI_PRIVATE_KEY` | `OBI_WAN_OPENAI_API_KEY` | Contents read, pull requests write |
+| Lint Eastwood | `LINT_EASTWOOD_APP_ID` | `LINT_EASTWOOD_PRIVATE_KEY` | `LINT_EASTWOOD_OPENAI_API_KEY` | Contents write, pull requests write |
+| RoboCop | `ROBOCOP_APP_ID` | `ROBOCOP_PRIVATE_KEY` | `ROBOCOP_OPENAI_API_KEY` | Contents and checks read, pull requests and issues write, code-scanning and Dependabot alerts read |
 
-Set the numeric App IDs under **Actions → Variables**. Use a separate gateway credential per reviewer. Verify model access and the evidence available for major upgrades. Obtain the matching multiline App PEMs through the approved credential store. Save all six secrets by the same names in **Actions** and **Dependabot** and rotate them together. Verify names and access without printing values. [Dependabot workflow credentials](https://docs.github.com/en/code-security/reference/supply-chain-security/troubleshoot-dependabot/dependabot-on-actions)
+Set the numeric App IDs under **Actions → Variables**. Use a separate OpenAI key per reviewer. Verify model access and the evidence available for major upgrades. Obtain the matching multiline App PEMs through the approved credential store. Save all six secrets by the same names in **Actions** and **Dependabot** and rotate them together. Verify names and access without printing values. [Dependabot workflow credentials](https://docs.github.com/en/code-security/reference/supply-chain-security/troubleshoot-dependabot/dependabot-on-actions)
 
-Use the [registered App IDs](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/MAINTENANCE.md#caller-changes). If a bot login changes, update its Dependabot policy variable (`OBI_WAN_REVIEWER_LOGIN`, `LINT_EASTWOOD_REVIEWER_LOGIN` or `ROBOCOP_REVIEWER_LOGIN`), including `[bot]`. A login override cannot authorize a different App. Confirm `AGENT_HUB_REVIEW_PUBLISHING_ENABLED` is off for a same-repository setup PR. After approval, verify all three preview summaries on the same head before enabling publication. Rerun CI and verify a native review from each bot on that head. [Verify agent output](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/MAINTENANCE.md#verify-agent-output)
+Use the [registered App IDs](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/MAINTENANCE.md#caller-changes). If a bot login changes, update its Dependabot policy variable (`OBI_WAN_REVIEWER_LOGIN`, `LINT_EASTWOOD_REVIEWER_LOGIN` or `ROBOCOP_REVIEWER_LOGIN`), including `[bot]`. A login override cannot authorize a different App. With automatic reviews enabled, verify a native review from each bot on the same PR head. [Verify agent output](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/MAINTENANCE.md#verify-agent-output)
 
 #### Agent switches
 
-Set `REVIEW_GATEWAY_HOST` to the approved hostname and `GH_AW_OTEL_METRICS` to `false`. Missing or enabled metrics stop reviews and triage before inference. The three reviews, three alert feeds and project intake each request `id-token: write`. Infrastructure checks the repository, workflow, job and target on every audit. See [agent workflow checks](https://github.com/VanillaIceCube/infrastructure/blob/main/docs/MAINTENANCE.md#agent-workflow-checks). [Caller requirements](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/MAINTENANCE.md#caller-changes)
+Set `OPENAI_REVIEWERS_PROJECT_ID` to this repository’s OpenAI reviewer project. The three reviews, three alert feeds and project intake each request `id-token: write`. Infrastructure checks the repository, workflow, job and target on every audit. See [agent workflow checks](https://github.com/VanillaIceCube/infrastructure/blob/main/docs/MAINTENANCE.md#agent-workflow-checks). [Caller requirements](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/MAINTENANCE.md#caller-changes)
 
-- `CODEX_REVIEWS_ENABLED=true` allows metered reviews. Leaving it off blocks required reviews. Keep `AGENT_HUB_REVIEW_PUBLISHING_ENABLED` off until the preview passes. Collaboration and replies have [separate switches](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/SETUP.md#agent-switches).
-- `CODEX_TRIAGE_ENABLED=true` permits triage. Enable alert reconciliation separately with `AGENT_HUB_SECURITY_TRIAGE_ENABLED=true` and the Actions secret `ROBOCOP_TRIAGE_KEY`. Enable Clerk Kent with `AGENT_HUB_ISSUE_TRIAGE_ENABLED=true`. Board intake runs independently.
+- `AGENT_HUB_REVIEW_PUBLISHING_ENABLED=true` runs and publishes automatic PR reviews. Leaving it off blocks required reviews before inference. Collaboration and replies have [separate switches](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/SETUP.md#agent-switches).
+- Enable alert reconciliation with `AGENT_HUB_SECURITY_TRIAGE_ENABLED=true` and RoboCop’s existing Actions key. Enable Clerk Kent with `AGENT_HUB_ISSUE_TRIAGE_ENABLED=true`. Board intake runs independently.
 
 #### Clerk Kent issue intake
 
@@ -176,9 +176,9 @@ Give Clerk Kent Issues read access across the search scope and write access wher
 | Feature | Actions variables | Actions secrets |
 | --- | --- | --- |
 | Public reporting | `CLERK_KENT_APP_ID`, `DJANGO_PUBLIC_FEEDBACK_ENABLED=true` | `CLERK_KENT_PRIVATE_KEY` (multiline PEM) |
-| Issue triage | `CLERK_KENT_APP_ID`, `REVIEW_GATEWAY_HOST` | `CLERK_KENT_PRIVATE_KEY` and `CLERK_KENT_TRIAGE_KEY` |
+| Issue triage | `CLERK_KENT_APP_ID`, `OPENAI_REVIEWERS_PROJECT_ID` | `CLERK_KENT_PRIVATE_KEY` and `CLERK_KENT_OPENAI_API_KEY` |
 
-Public posting defaults to off. Keep the Clerk Kent gateway key in Actions only. [Public posting](FEEDBACK.md#production-release) · [Issue triage](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/SETUP.md#github-issue-intake)
+Public posting defaults to off. Keep the Clerk Kent OpenAI key in Actions only. [Public posting](FEEDBACK.md#production-release) · [Issue triage](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/SETUP.md#github-issue-intake)
 
 ### Register the app across JudeVerse
 
@@ -226,7 +226,7 @@ python deploy/production/build_bundle.py --check-parity
 
 #### GitHub checks
 
-1. Verify the setup PR and a Dependabot PR independently. Check each review and child job on the current head. A blocking verdict must fail its job. A skipped review or five successful update jobs cannot establish that Dependabot can use its secrets. Record that check as pending until a real PR runs. Reconcile gateway reservations against the operator’s usage report after an authorized run.
+1. Verify the setup PR and a Dependabot PR independently. Check each review and child job on the current head. A blocking verdict must fail its job. A skipped review or five successful update jobs cannot establish that Dependabot can use its secrets. Record that check as pending until a real PR runs. Verify the intended project received the usage after an authorized run.
 2. Run the [required-check planner](https://github.com/VanillaIceCube/infrastructure/blob/main/docs/MAINTENANCE.md#main-branch-required-checks) on the live `main` ruleset. Expect the application profile with no additions, retirements or missing Actions bindings. For the reviewer audit, save the ruleset and head commit’s check runs as JSON and run `node ../infrastructure/.github/scripts/validate-reviewer-gates.js ruleset.json head-check-runs.json`.
 3. Verify one active **CodeQL Alert**, **Malware Alert** and **Vulnerability Alert** caller in the new repo. Check the manual CodeQL baseline, then the daily midnight Pacific runs. Reconciliation can publish tickets. Confirm RoboCop can set native fields when there are findings. An empty feed should succeed. [Pipeline triggers](WORKFLOWS.md#scheduled-runs)
 4. From the new app’s clone, run `gh api 'repos/{owner}/{repo}' --jq .delete_branch_on_merge` and expect `true`. After merging the setup PR from a short-lived branch in the same repository, confirm GitHub removed that branch and kept `main`. If the branch remains, check which [rulesets](#-branch-protection) apply to it.
