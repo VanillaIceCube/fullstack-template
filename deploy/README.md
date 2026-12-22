@@ -172,7 +172,7 @@ For a first launch, follow the [production setup and promotion order](../docs/SE
 
 ### Release sequence
 
-The [deployment workflow](../.github/workflows/ci-deploy.yml) uploads the app’s Compose file, configuration and environment into a private incoming directory for each attempt. Infrastructure promotes the shared gateway separately and verifies the reviewed source, the executing workflow, and the identities of the original and retrying actors. [Gateway promotion policy](https://github.com/VanillaIceCube/infrastructure/blob/main/gateway/README.md#operations)
+The [deployment workflow](../.github/workflows/cd-deploy.yml) uploads the app’s Compose file, configuration and environment into a private incoming directory for each attempt. Infrastructure promotes the shared gateway separately and verifies the reviewed source, the executing workflow, and the identities of the original and retrying actors. [Gateway promotion policy](https://github.com/VanillaIceCube/infrastructure/blob/main/gateway/README.md#operations)
 
 ```mermaid
 flowchart TD
