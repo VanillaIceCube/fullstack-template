@@ -160,11 +160,11 @@ Create an OpenAI project for the app’s automation. Confirm the spending limit 
 
 Set the numeric App IDs under **Actions → Variables**. Create one restricted Responses API key per reviewer in the new project. Check model access and Obi-Wan’s web search for major upgrades. Obtain the matching multiline App PEMs through the approved credential store. Save all six secrets by the same names in **Actions** and **Dependabot** and rotate them together. Verify names and access without printing values. [Dependabot workflow credentials](https://docs.github.com/en/code-security/reference/supply-chain-security/troubleshoot-dependabot/dependabot-on-actions)
 
-If registering new Apps, set `OBI_WAN_REVIEWER_LOGIN`, `LINT_EASTWOOD_REVIEWER_LOGIN` and `ROBOCOP_REVIEWER_LOGIN` to their actual bot logins, including `[bot]`. Leave `AGENT_HUB_REVIEW_PUBLISHING_ENABLED` unset for a same-repository setup PR. Check all three preview summaries on the same head, then set it to `true`, rerun CI and verify a native review from each bot on that head. [AgentHub preview and cutover](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/MAINTENANCE.md#-preview-and-cutover)
+If registering new Apps, set `OBI_WAN_REVIEWER_LOGIN`, `LINT_EASTWOOD_REVIEWER_LOGIN` and `ROBOCOP_REVIEWER_LOGIN` to their actual bot logins, including `[bot]`. Verify a native review from each bot on the same PR head. [Reviewer rollout](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/MAINTENANCE.md#reviewer-rollout)
 
 #### Agent switches
 
-Set `AGENT_HUB_REVIEW_PUBLISHING_ENABLED=true` to post PR reviews and `AGENT_HUB_SECURITY_TRIAGE_ENABLED=true` to maintain alert tickets. Enable Clerk Kent with `AGENT_HUB_ISSUE_TRIAGE_ENABLED=true` after configuring access and retiring any Django feedback worker. [Agent switches](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/SETUP.md#agent-switches)
+Set `AGENT_HUB_PR_REVIEW_ENABLED=true` to run and publish all three PR reviews and `AGENT_HUB_SECURITY_TRIAGE_ENABLED=true` to maintain alert tickets. Enable Clerk Kent with `AGENT_HUB_ISSUE_TRIAGE_ENABLED=true` after configuring access and retiring any Django feedback worker. Each task defaults to `gpt-6-luna` with `medium` reasoning. [Configure model and effort independently](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/SETUP.md#agent-switches).
 
 #### Clerk Kent issue intake
 
