@@ -157,9 +157,9 @@ Create an OpenAI project for the app’s automation. Confirm the spending limit 
 | Obi-Wan | `OBI_WAN_CODE_NOBI_APP_ID` | `OBI_WAN_CODE_NOBI_PRIVATE_KEY` | `OBI_WAN_OPENAI_API_KEY` · CI · Obi-Wan · Code Review | Contents read, pull requests write |
 | Lint Eastwood | `LINT_EASTWOOD_APP_ID` | `LINT_EASTWOOD_PRIVATE_KEY` | `LINT_EASTWOOD_OPENAI_API_KEY` · CI · Lint Eastwood · Build Review | Contents write, pull requests write |
 | RoboCop | `ROBOCOP_APP_ID` | `ROBOCOP_PRIVATE_KEY` | `ROBOCOP_OPENAI_API_KEY` · CI · RoboCop · Security Review | Contents and checks read, pull requests and issues write, code-scanning and Dependabot alerts read |
-| Clerk Kent | `CLERK_KENT_APP_ID` | `CLERK_KENT_PRIVATE_KEY` | `CLERK_KENT_OPENAI_API_KEY` · Clerk Kent | Contents read, pull requests and issues write |
+| Clerk Kent | `CLERK_KENT_APP_ID` | `CLERK_KENT_PRIVATE_KEY` | `CLERK_KENT_REVIEW_OPENAI_API_KEY` · CI · Clerk Kent · Bookkeeping Review | Contents read, pull requests and issues write |
 
-Reuse Clerk Kent’s issue triage credentials. Keep `JUDEVERSE_PROJECT_TOKEN` in Actions only.
+Reuse the GitHub App credentials for triage. In Actions only, add separate restricted Responses keys for `CLERK_KENT_OPENAI_API_KEY` (CI · Clerk Kent · Issue Triage) and `ROBOCOP_TRIAGE_OPENAI_API_KEY` (CI · RoboCop · Security Triage). Keep `JUDEVERSE_PROJECT_TOKEN` in Actions only.
 
 Set the numeric App IDs under **Actions → Variables**. Create one restricted Responses API key per reviewer in the new project. Check model access and Obi-Wan’s web search for major upgrades. Obtain the matching multiline App PEMs through the approved credential store. Save all eight reviewer secrets by the same names in **Actions** and **Dependabot** and rotate them together. Verify names and access without printing values. [Dependabot workflow credentials](https://docs.github.com/en/code-security/reference/supply-chain-security/troubleshoot-dependabot/dependabot-on-actions)
 
@@ -171,7 +171,7 @@ Set `AGENT_HUB_PR_REVIEW_ENABLED=true` to run and publish all four PR reviews an
 
 #### Clerk Kent issue intake
 
-Give Clerk Kent Issues read access across the search scope and write access where it posts or links issues. Review the signing credential’s installation scope with the owner. Issue intake uses the same [reviewer credentials](#reviewer-identities) in Actions. Keep the project token and production-only credentials out of Dependabot.
+Give Clerk Kent Issues read access across the search scope and write access where it posts or links issues. Review the signing credential’s installation scope with the owner. Issue intake shares the [GitHub App](#reviewer-identities) with bookkeeping and uses its own model key. Keep the project token and production-only credentials out of Dependabot.
 
 | Feature | Actions variables | Actions secrets |
 | --- | --- | --- |
