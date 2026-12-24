@@ -171,14 +171,14 @@ Set `AGENT_HUB_PR_REVIEW_ENABLED=true` to run and publish all four PR reviews an
 
 #### Clerk Kent issue intake
 
-Give Clerk Kent Issues read access across the search scope and write access where it posts or links issues. Review the signing credential’s installation scope with the owner. Configure these in **repository Actions** only, along with the project intake secret above. Keep production credentials out of Dependabot.
+Give Clerk Kent Issues read access across the search scope and write access where it posts or links issues. Review the signing credential’s installation scope with the owner. Issue intake uses the same [reviewer credentials](#reviewer-identities) in Actions. Keep the project token and production-only credentials out of Dependabot.
 
 | Feature | Actions variables | Actions secrets |
 | --- | --- | --- |
 | Public reporting | `CLERK_KENT_APP_ID`, `DJANGO_PUBLIC_FEEDBACK_ENABLED=true` | `CLERK_KENT_PRIVATE_KEY` (multiline PEM) |
-| Issue triage | `CLERK_KENT_APP_ID`, `OPENAI_REVIEWERS_PROJECT_ID` | `CLERK_KENT_PRIVATE_KEY` and a dedicated `CLERK_KENT_OPENAI_API_KEY` in this repo’s reviewer project |
+| Issue triage | `CLERK_KENT_APP_ID`, `OPENAI_REVIEWERS_PROJECT_ID` | `CLERK_KENT_PRIVATE_KEY` and `CLERK_KENT_OPENAI_API_KEY` in this repo’s reviewer project |
 
-Public posting defaults to off. Keep the Clerk Kent model key in Actions only. [Public posting](FEEDBACK.md#production-release) · [Issue triage](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/SETUP.md#github-issue-intake)
+Public posting defaults to off. [Public posting](FEEDBACK.md#production-release) · [Issue triage](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/SETUP.md#github-issue-intake)
 
 ### Register the app across JudeVerse
 
