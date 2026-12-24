@@ -93,7 +93,7 @@ In **Settings → Actions → General**, enable Actions, allow all actions and r
 | Control | Value |
 | --- | --- |
 | Default workflow token | Read repository contents and packages. Each job declares the additional permissions it needs. |
-| Allow Actions to create and approve pull requests | Off. The reviewer GitHub Apps publish the three independent reviews. |
+| Allow Actions to create and approve pull requests | Off. The reviewer GitHub Apps publish the four independent reviews. |
 | Fork PR approval | Require approval for first-time contributors. Keep secrets on the trusted caller side. |
 | Retention and cache | Artifacts and logs retain for 90 days. The Actions cache has a 7-day maximum retention and a 10 GB size limit. |
 
@@ -150,32 +150,35 @@ Save a second shared repository board named **Feedback Board** with `is:issue st
 
 #### Reviewer identities
 
-Create an OpenAI project for the app’s automation. Confirm the spending limit and alert threshold with the owner. Mera used a $10 monthly hard limit and a 50% alert. Set the repository Actions variable `OPENAI_REVIEWERS_PROJECT_ID` even if `OPENAI_PROJECT_ID` already exists. Grant the three reviewer GitHub Apps access to the new repository and check their installations. Metadata read is implicit.
+Create an OpenAI project for the app’s automation. Confirm the spending limit and alert threshold with the owner. Mera used a $10 monthly hard limit and a 50% alert. Set the repository Actions variable `OPENAI_REVIEWERS_PROJECT_ID` even if `OPENAI_PROJECT_ID` already exists. Grant the four reviewer GitHub Apps access to the new repository and check their installations. Metadata read is implicit.
 
 | Reviewer | App ID variable | Private-key secret | OpenAI secret and key display name | App permissions |
 | --- | --- | --- | --- | --- |
 | Obi-Wan | `OBI_WAN_CODE_NOBI_APP_ID` | `OBI_WAN_CODE_NOBI_PRIVATE_KEY` | `OBI_WAN_OPENAI_API_KEY` · CI · Obi-Wan · Code Review | Contents read, pull requests write |
 | Lint Eastwood | `LINT_EASTWOOD_APP_ID` | `LINT_EASTWOOD_PRIVATE_KEY` | `LINT_EASTWOOD_OPENAI_API_KEY` · CI · Lint Eastwood · Build Review | Contents write, pull requests write |
 | RoboCop | `ROBOCOP_APP_ID` | `ROBOCOP_PRIVATE_KEY` | `ROBOCOP_OPENAI_API_KEY` · CI · RoboCop · Security Review | Contents and checks read, pull requests and issues write, code-scanning and Dependabot alerts read |
+| Clerk Kent | `CLERK_KENT_APP_ID` | `CLERK_KENT_PRIVATE_KEY` | `CLERK_KENT_OPENAI_API_KEY` · Clerk Kent | Contents read, pull requests and issues write |
 
-Set the numeric App IDs under **Actions → Variables**. Create one restricted Responses API key per reviewer in the new project. Check model access and Obi-Wan’s web search for major upgrades. Obtain the matching multiline App PEMs through the approved credential store. Save all six secrets by the same names in **Actions** and **Dependabot** and rotate them together. Verify names and access without printing values. [Dependabot workflow credentials](https://docs.github.com/en/code-security/reference/supply-chain-security/troubleshoot-dependabot/dependabot-on-actions)
+Reuse Clerk Kent’s issue triage credentials. Keep `JUDEVERSE_PROJECT_TOKEN` in Actions only.
 
-If registering new Apps, set `OBI_WAN_REVIEWER_LOGIN`, `LINT_EASTWOOD_REVIEWER_LOGIN` and `ROBOCOP_REVIEWER_LOGIN` to their actual bot logins, including `[bot]`. Verify a native review from each bot on the same PR head. [Reviewer rollout](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/MAINTENANCE.md#reviewer-rollout)
+Set the numeric App IDs under **Actions → Variables**. Create one restricted Responses API key per reviewer in the new project. Check model access and Obi-Wan’s web search for major upgrades. Obtain the matching multiline App PEMs through the approved credential store. Save all eight reviewer secrets by the same names in **Actions** and **Dependabot** and rotate them together. Verify names and access without printing values. [Dependabot workflow credentials](https://docs.github.com/en/code-security/reference/supply-chain-security/troubleshoot-dependabot/dependabot-on-actions)
+
+If registering new Apps, set `OBI_WAN_REVIEWER_LOGIN`, `LINT_EASTWOOD_REVIEWER_LOGIN`, `ROBOCOP_REVIEWER_LOGIN` and `CLERK_KENT_REVIEWER_LOGIN` to their actual bot logins, including `[bot]`. Verify a native review from each bot on the same PR head. [Reviewer rollout](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/MAINTENANCE.md#reviewer-rollout)
 
 #### Agent switches
 
-Set `AGENT_HUB_PR_REVIEW_ENABLED=true` to run and publish all three PR reviews and `AGENT_HUB_SECURITY_TRIAGE_ENABLED=true` to maintain alert tickets. Enable Clerk Kent with `AGENT_HUB_ISSUE_TRIAGE_ENABLED=true` after configuring access and retiring any Django feedback worker. Each task defaults to `gpt-6-luna` with `medium` reasoning. [Configure model and effort independently](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/SETUP.md#agent-switches).
+Set `AGENT_HUB_PR_REVIEW_ENABLED=true` to run and publish all four PR reviews and `AGENT_HUB_SECURITY_TRIAGE_ENABLED=true` to maintain alert tickets. Enable Clerk Kent with `AGENT_HUB_ISSUE_TRIAGE_ENABLED=true` after configuring access and retiring any Django feedback worker. Each task defaults to `gpt-6-luna` with `medium` reasoning. [Configure model and effort independently](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/SETUP.md#agent-switches).
 
 #### Clerk Kent issue intake
 
-Give Clerk Kent Issues read access across the search scope and write access where it posts or links issues. Review the signing credential’s installation scope with the owner. Configure these in **repository Actions** only, along with the project intake secret above. Keep production credentials out of Dependabot.
+Give Clerk Kent Issues read access across the search scope and write access where it posts or links issues. Review the signing credential’s installation scope with the owner. Issue intake uses the same [reviewer credentials](#reviewer-identities) in Actions. Keep the project token and production-only credentials out of Dependabot.
 
 | Feature | Actions variables | Actions secrets |
 | --- | --- | --- |
 | Public reporting | `CLERK_KENT_APP_ID`, `DJANGO_PUBLIC_FEEDBACK_ENABLED=true` | `CLERK_KENT_PRIVATE_KEY` (multiline PEM) |
-| Issue triage | `CLERK_KENT_APP_ID`, `OPENAI_REVIEWERS_PROJECT_ID` | `CLERK_KENT_PRIVATE_KEY` and a dedicated `CLERK_KENT_OPENAI_API_KEY` in this repo’s reviewer project |
+| Issue triage | `CLERK_KENT_APP_ID`, `OPENAI_REVIEWERS_PROJECT_ID` | `CLERK_KENT_PRIVATE_KEY` and `CLERK_KENT_OPENAI_API_KEY` in this repo’s reviewer project |
 
-Public posting defaults to off. Keep the Clerk Kent model key in Actions only. [Public posting](FEEDBACK.md#production-release) · [Issue triage](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/SETUP.md#github-issue-intake)
+Public posting defaults to off. [Public posting](FEEDBACK.md#production-release) · [Issue triage](https://github.com/VanillaIceCube/agent-hub/blob/main/docs/SETUP.md#github-issue-intake)
 
 ### Register the app across JudeVerse
 
